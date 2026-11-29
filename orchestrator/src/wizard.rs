@@ -30,6 +30,11 @@ const MAPPER_NAME: &str = "wraith-data";
 struct WizardData {
     hostname: Option<String>,
     password_hash: Option<String>,
+    /// crypt(3) SHA-512 hash of the same password, for /etc/shadow.
+    /// Computed at step1 alongside Argon2 (no plaintext survives past
+    /// step1). Written to /etc/shadow at finish if the /data/etc/shadow
+    /// bind mount from S30data is active.
+    password_crypt: Option<String>,
     network_mode: Option<String>,
     static_ip: Option<String>,
     gateway: Option<String>,
@@ -211,12 +216,21 @@ async fn step1_handler(State(s): State<ApiState>, Json(p): Json<Step1Payload>) -
         }
     };
 
+    let crypt_hash = match compute_crypt_sha512(&p.password).await {
+        Ok(h) => Some(h),
+        Err(e) => {
+            warn!(err = %e, "wizard: crypt(3) hash failed; /etc/shadow will not be updated at finish");
+            None
+        }
+    };
+
     let mut w = s.wizard.data.lock().await;
     if w.completed {
         return err_response(StatusCode::CONFLICT, "setup already completed");
     }
     w.hostname = Some(p.hostname);
     w.password_hash = Some(hash);
+    w.password_crypt = crypt_hash;
     w.encryption_password = p.encryption_password;
 
     match p
@@ -527,6 +541,99 @@ fn setup_luks(pwd: &str, data_dir: &std::path::Path) -> LuksResult<()> {
     Ok(())
 }
 
+/// Compute crypt(3) SHA-512 hash via busybox `mkpasswd -m sha512 -s`.
+/// Password goes to child stdin, not argv (no /proc/PID/cmdline
+/// leak). Busybox generates a random salt internally. Returns the
+/// `$6$<salt>$<hash>` string that goes straight into /etc/shadow.
+async fn compute_crypt_sha512(password: &str) -> anyhow::Result<String> {
+    use std::process::Stdio;
+    use tokio::io::AsyncWriteExt;
+    use tokio::process::Command;
+
+    let mut child = Command::new("mkpasswd")
+        .args(["-m", "sha512", "-s"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .kill_on_drop(true)
+        .spawn()
+        .map_err(|e| anyhow::anyhow!("spawn mkpasswd: {e}"))?;
+
+    if let Some(mut stdin) = child.stdin.take() {
+        stdin.write_all(password.as_bytes()).await?;
+        stdin.write_all(b"\n").await?;
+        drop(stdin);
+    }
+
+    let out = tokio::time::timeout(
+        std::time::Duration::from_secs(10),
+        child.wait_with_output(),
+    )
+    .await
+    .map_err(|_| anyhow::anyhow!("mkpasswd timed out after 10s"))?
+    .map_err(|e| anyhow::anyhow!("wait mkpasswd: {e}"))?;
+
+    if !out.status.success() {
+        anyhow::bail!(
+            "mkpasswd failed: {}",
+            String::from_utf8_lossy(&out.stderr).trim()
+        );
+    }
+    let hash = String::from_utf8_lossy(&out.stdout).trim().to_string();
+    if !hash.starts_with("$6$") {
+        anyhow::bail!("mkpasswd output not a $6$ hash: {hash}");
+    }
+    Ok(hash)
+}
+
+/// Replace the root hash line in /etc/shadow.
+///
+/// /etc is a read-only squashfs; S30data bind-mounts
+/// /data/etc/shadow (on LUKS ext4) over /etc/shadow at boot. Path
+/// resolution through the bind mount reaches the writable ext4
+/// inode, so a plain in-place write works — but a `rename` does not,
+/// because it would swap the /data inode and detach the bind mount
+/// from the new file (the classic bind-mount-vs-rename trap).
+///
+/// In-place write loses atomicity. Mitigation: copy /etc/shadow to
+/// /data/etc/shadow.bak first. If the write is interrupted, the
+/// operator can restore from backup with `cp`.
+fn write_shadow_root_hash(hash: &str) -> std::io::Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+    let path = std::path::Path::new("/etc/shadow");
+    let content = std::fs::read_to_string(path)?;
+    let mut out = String::with_capacity(content.len());
+    let mut found = false;
+    for line in content.lines() {
+        if let Some(rest) = line.strip_prefix("root:") {
+            if let Some((_old_hash, tail)) = rest.split_once(':') {
+                out.push_str("root:");
+                out.push_str(hash);
+                out.push(':');
+                out.push_str(tail);
+                out.push('\n');
+                found = true;
+                continue;
+            }
+        }
+        out.push_str(line);
+        out.push('\n');
+    }
+    if !found {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::NotFound,
+            "no root: line in shadow",
+        ));
+    }
+    let backup = std::path::Path::new("/data/etc/shadow.bak");
+    if backup.parent().is_some_and(|p| p.is_dir()) {
+        let _ = std::fs::copy(path, backup);
+    }
+    std::fs::write(path, out.as_bytes())?;
+    std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600))?;
+    Ok(())
+}
+
 fn write_sync(path: &std::path::Path, data: &[u8]) -> std::io::Result<()> {
     use std::io::Write;
     let mut f = std::fs::File::create(path)?;
@@ -671,6 +778,34 @@ async fn finish_handler(State(s): State<ApiState>) -> Response {
                         false
                     }
                 };
+            // Fix #2 (wizard→shadow): update /etc/shadow with the
+            // crypt(3) hash computed at step1. /etc is read-only
+            // squashfs; S30data bind-mounts /data/etc/shadow onto it
+            // after LUKS unlock. If remount succeeded, the bind mount
+            // is active and this write persists across reboot. If not,
+            // log and leave the gap documented.
+            if remount_ok {
+                match w.password_crypt.as_deref() {
+                    Some(hash) => match write_shadow_root_hash(hash) {
+                        Ok(()) => {
+                            info!("wizard: /etc/shadow root password updated");
+                            w.password_crypt = None;
+                        }
+                        Err(e) => warn!(
+                            err = %e,
+                            "wizard: /etc/shadow write failed; system password remains the build-time default"
+                        ),
+                    },
+                    None => warn!(
+                        "wizard: no crypt hash from step1; /etc/shadow unchanged"
+                    ),
+                }
+            } else {
+                warn!(
+                    "wizard: skipping /etc/shadow update because /data remount failed"
+                );
+            }
+
             // H3: auto-finalize only when the TPM path is verified.
             // wraith-tpm-finalize re-unseals before removing the
             // plaintext keyfile, so any transient failure leaves the

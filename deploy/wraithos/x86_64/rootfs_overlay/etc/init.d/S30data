@@ -68,6 +68,16 @@ case "$1" in
                 mount --bind /data/modules /modules
             grep -q ' /etc/wraith ' /proc/mounts || \
                 mount --bind /data/wraith /etc/wraith
+            # Persist /etc/shadow across reboots. Seed from the current
+            # squashfs value on first boot, then bind-mount from the
+            # LUKS-backed /data partition. Wizard finish overwrites the
+            # root hash via this mount.
+            mkdir -p /data/etc
+            chmod 700 /data/etc 2>/dev/null
+            [ -f /data/etc/shadow ] || cp /etc/shadow /data/etc/shadow
+            chmod 600 /data/etc/shadow 2>/dev/null
+            grep -q ' /etc/shadow ' /proc/mounts || \
+                mount --bind /data/etc/shadow /etc/shadow
             if [ ! -s /etc/wraith/orchestrator.toml ]; then
                 cp /etc/wraith.default/orchestrator.toml /etc/wraith/orchestrator.toml
                 echo "OK (A/B, first boot)"
@@ -87,6 +97,7 @@ case "$1" in
         $0 start
         ;;
     stop)
+        umount /etc/shadow 2>/dev/null || true
         umount /etc/wraith 2>/dev/null || true
         umount /modules 2>/dev/null || true
         umount /var/lib/orchestrator 2>/dev/null || true
