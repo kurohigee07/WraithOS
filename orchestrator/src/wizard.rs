@@ -565,13 +565,10 @@ async fn compute_crypt_sha512(password: &str) -> anyhow::Result<String> {
         drop(stdin);
     }
 
-    let out = tokio::time::timeout(
-        std::time::Duration::from_secs(10),
-        child.wait_with_output(),
-    )
-    .await
-    .map_err(|_| anyhow::anyhow!("mkpasswd timed out after 10s"))?
-    .map_err(|e| anyhow::anyhow!("wait mkpasswd: {e}"))?;
+    let out = tokio::time::timeout(std::time::Duration::from_secs(10), child.wait_with_output())
+        .await
+        .map_err(|_| anyhow::anyhow!("mkpasswd timed out after 10s"))?
+        .map_err(|e| anyhow::anyhow!("wait mkpasswd: {e}"))?;
 
     if !out.status.success() {
         anyhow::bail!(
@@ -796,14 +793,10 @@ async fn finish_handler(State(s): State<ApiState>) -> Response {
                             "wizard: /etc/shadow write failed; system password remains the build-time default"
                         ),
                     },
-                    None => warn!(
-                        "wizard: no crypt hash from step1; /etc/shadow unchanged"
-                    ),
+                    None => warn!("wizard: no crypt hash from step1; /etc/shadow unchanged"),
                 }
             } else {
-                warn!(
-                    "wizard: skipping /etc/shadow update because /data remount failed"
-                );
+                warn!("wizard: skipping /etc/shadow update because /data remount failed");
             }
 
             // H3: auto-finalize only when the TPM path is verified.
