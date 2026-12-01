@@ -12,38 +12,59 @@
 - `tcp::connect/read/write/close` — raw socket, `allowed_ports` check
 - `events::emit`, `log`
 - CI green: fmt, clippy, tests, sample-plugin wasm, x86_64 musl, aarch64 musl.
+- `evil.wasm` demo guest (`evil-plugin/` crate) exercises each capability
+  with a target no manifest would grant; ships with `capabilities.json == []`
+  (deny all). See `docs/plugins.md` → "Adversarial demo".
 
-### ARM aarch64 (QEMU, v0.53.1)
-- Fresh boot: dm-verity chain OK, root squashfs mounted read-only
-- Wizard: complete via `/wizard/step1|step2|finish`, LUKS format `/dev/vda4`,
-  `/data` bind-mounted, dropbear active
-- In-place RAUC update: PASS
-  - `wraith-install-bundle` -> RAUC copy -> `[handlers] post-install` ->
-    `wraith-verity-rehash` recompute tree + grub.cfg slot B rewrite ->
-    trial arm -> power cycle -> slot B boot with new hash -> healthcheck
-    `readyz 200` -> `rauc status mark-good` -> commit -> second power cycle
-    persists slot B.
+### x86_64 (BIOS, v0.53.1 + post-tag)
+- Image builds, boots, dm-verity OK.
+- Orchestrator starts cleanly (`/etc/wraith.default/orchestrator.toml` uses
+  absolute paths: `/var/lib/orchestrator/orchestrator.db`, `/modules`,
+  `/var/lib/orchestrator`). `127.0.0.1:9090` bind.
+- Wizard flow end-to-end verified (step1/step2/finish → `/data` mounted,
+  dropbear up, `wizard.complete` written).
+- **Wizard updates `/etc/shadow`** via crypt(3) SHA-512 + bind-mount from
+  `/data/etc/shadow`. Cold-reboot login with the wizard password succeeds.
+  Backup at `/data/etc/shadow.bak`.
+- `http::post` verified end-to-end via QEMU.
+- Full RAUC E2E cycle **pending** — see `docs/testing.md` E2E-3.
 
-### x86_64 (BIOS, v0.53.1)
-- Image builds, boots, dm-verity OK. `http::post` capability verified
-  end-to-end via QEMU. Full RAUC E2E cycle deferred — see docs/testing.md
-  E2E-3.
+### ARM aarch64 (QEMU TCG, v0.53.1 + post-tag)
+- Fresh boot: dm-verity chain OK, root squashfs mounted read-only.
+- Wizard: complete via `/wizard/*`, LUKS format, `/data` bind-mounted,
+  dropbear active, `/etc/shadow` updated (hash-level verified; cold-reboot
+  login exercised implicitly via the RAUC cycle).
+- In-place RAUC update: PASS. `wraith-install-bundle` -> RAUC copy ->
+  `[handlers] post-install` -> `wraith-verity-rehash` recompute tree +
+  grub.cfg slot B rewrite -> trial arm -> power cycle -> slot B boot with
+  new hash -> healthcheck `readyz 200` -> `rauc status mark-good` -> commit
+  -> second power cycle persists slot B.
 
 ## In progress / deferred
 
 | Item | Target |
 |------|--------|
 | x86_64 E2E RAUC cycle | next milestone |
+| ARM cold-reboot login test (shadow persistence) | implicit via RAUC cycle, standalone test pending |
 | H3 TPM final sign-off | next milestone |
 | Bare metal boot / real HW validation | after hardware grant |
-| UEFI Secure Boot per-device rollout | after hardware grant |
+| Bit-identical reproducible builds | v0.54 (mtimes, mksquashfs thread scheduling) |
+| Repo defconfig `/path/to/` placeholder strategy | decide wrapper-script vs literal-placeholder |
+| Git history email purge | GitHub support ticket in flight |
 
 ## Critical invariants
 
+- Orchestrator config paths must stay **absolute**; relative paths resolve
+  against CWD (`/` for init-spawned processes) and hit the read-only squashfs.
+- `/etc/shadow` is a bind mount from `/data/etc/shadow` after LUKS unlock.
+  Writes must be **in-place** (not rename); rename swaps the inode and
+  detaches the bind mount.
 - `wraith-verity-rehash` runs before `wraith-bootenv trial`. Failed rehash
   -> no trial arm -> boot stays on old slot (safe).
 - Rehash refuses to touch active slot (`/proc/cmdline slot=` check).
-- All writes to non-active slot. Power loss mid-write -> trial not armed ->
-  boot old slot.
+- All writes target the inactive slot. Power loss mid-write -> trial not
+  armed -> boot old slot.
 - RAUC commands require `--override-boot-slot=<A|B>` because dm-verity root
   is `/dev/dm-0`, not `/dev/vdaN`.
+- Every subprocess invocation in the orchestrator is bounded
+  (`tokio::time::timeout` or `kill_on_drop` + timeout); see v0.53.1 D1.

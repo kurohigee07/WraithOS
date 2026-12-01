@@ -124,12 +124,16 @@ under v0.54.
 Unset = default `wraithos-admin-change-me` ships with the login nag
 at `/etc/profile.d/00-default-password-warning.sh`.
 
-**The runtime wizard does not update `/etc/shadow`.** Wizard saves an
-Argon2 hash to `/data/wraith/admin.password.argon2` (orchestrator
-auth), not the system password. After wizard, the serial console and
-SSH still accept `wraithos-admin-change-me` until the operator runs
-`passwd`. See [wraithos.md](docs/wraithos.md) → "wizard boundaries".
-Fix pending (see [ROADMAP.md](ROADMAP.md) v0.54).
+**The runtime wizard updates `/etc/shadow`.** At step1 the wizard
+computes a crypt(3) SHA-512 hash of the admin password alongside the
+Argon2 orchestrator hash, and at finish writes it into `/etc/shadow`.
+`/etc/shadow` is a read-only squashfs file, so S30data bind-mounts
+`/data/etc/shadow` (on LUKS ext4) over it after unlock; the wizard
+write resolves through that mount. After the wizard the serial
+console and SSH accept the password entered in the wizard, not the
+build-time default. The pre-write value is backed up to
+`/data/etc/shadow.bak`. See [wraithos.md](docs/wraithos.md) →
+"Wizard boundaries".
 
 
 ## Quick start (appliance image)

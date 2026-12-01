@@ -224,7 +224,7 @@ The dashboard serves HTMX locally and escapes server-generated HTML table fields
 
 The UI hard-codes `ws://` and does not attach Bearer tokens to fetch/HTMX requests. HTTPS and authenticated deployments require UI changes or a carefully designed proxy session-auth layer. There is no built-in CSRF token/CORS hardening profile; browser exposure deserves a separate review.
 
-The wizard stores an Argon2 admin-password hash, hostname, and network TOML, but this checkout does not show a complete path that applies those values to OS login, API Bearer configuration, network activation, or an actual reboot. The HTML does not expose the optional encryption-password field even though the backend accepts it. Do not infer that completing the web form secures console login or rotates runtime credentials.
+The wizard applies the admin password to OS login (`/etc/shadow` via the S30data bind mount) and persists an Argon2 hash, hostname, and network TOML under `/data`. What the wizard still does **not** apply automatically: orchestrator Bearer-token rotation, network activation from the wizard-written TOML (S41network picks up the interface but does not read `network.toml`), and an automatic reboot (`reboot_required:true` is returned, the operator runs the reboot). The HTML does not expose the optional encryption-password field even though the backend accepts it — callers must use the JSON API directly. Completing the web form secures console login; it does not rotate runtime API tokens.
 
 ## Appliance credential and boot material
 
@@ -773,13 +773,14 @@ verifies it against the hash at each console login.
 
 Why a documented default instead of per-device random generation:
 
-- The rootfs is a read-only squashfs. `/etc/shadow` cannot be modified
-  at runtime by `passwd` (returns "Read-only file system"). Any
-  per-boot random generation would need a writable bind mount over
-  `/etc/shadow` from the persistent `/data` partition; the
-  implementation was attempted and dropped after repeated
-  instability (bind mount on read-only squashfs, inode replacement
-  semantics).
+- The rootfs is a read-only squashfs. S30data bind-mounts
+  `/data/etc/shadow` over `/etc/shadow` after LUKS unlock, so `passwd`
+  and the wizard write through the bind mount to the ext4 partition.
+  The bind mount target is the individual file, not the whole `/etc`
+  directory; in-place writes (not rename) are required because rename
+  swaps the inode and detaches the bind from the new file. The
+  wizard does this automatically as of v0.53.1; `passwd` at the
+  console also works.
 - The console is physically isolated: `getty` binds only to the
   serial port (`ttyS0` on x86, `ttyAMA0` on ARM). The
   network-facing login (dropbear, port 22) is gated to post-wizard

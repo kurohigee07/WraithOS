@@ -17,7 +17,11 @@ with a note.
   hardening, grubenv atomicity, bootcheck reboot-loop fix,
   H2/H3 completion, config/subprocess hardening
 - **post-v0.53.1 (unreleased)** — `http::post` Wasm host capability
-  with `http-post` split from `http-get`, CI aarch64 musl fix
+  with `http-post` split from `http-get`, CI aarch64 musl fix,
+  orchestrator config absolute-path restore (P0 — relative paths
+  crash-loop under init), wizard writes `/etc/shadow` via crypt(3)
+  SHA-512 + `/data/etc/shadow` bind mount, adversarial Wasm demo
+  (`evil.wasm`) demonstrating capability isolation
 
 ## v0.54 — hardware validation (target: 2027-Q1)
 

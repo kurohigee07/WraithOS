@@ -43,6 +43,32 @@ Releases before `v0.24.0` are not itemized here; see commit history.
 
 ## [Unreleased]
 
+### Fixed
+
+- **P0: orchestrator crash-loop from relative config paths.** Commit
+  `06cff5b` ("trim verbose config comments") changed `db_path` to
+  `"orchestrator.db"` and `modules_dir` to `"./modules"`. Init-spawned
+  orchestrator runs with CWD=`/`, so SQLite tried to create
+  `/orchestrator.db` on the read-only squashfs root and failed with
+  `unable to open database file`. AppContext build failed, S99 retried
+  every 5 s, port 9090 never listened, wizard unreachable. Full image
+  was non-functional. Restored to `/var/lib/orchestrator/orchestrator.db`,
+  `/modules`, `/var/lib/orchestrator`.
+
+- **Wizard now updates `/etc/shadow`.** Previously the wizard hashed
+  the admin password with Argon2 and wrote it to
+  `/data/wraith/admin.password.argon2` (orchestrator bearer auth) but
+  never touched `/etc/shadow`. Post-wizard the serial console and SSH
+  still accepted the build-time default (`wraithos-admin-change-me`).
+  Fix: step1 also computes a crypt(3) SHA-512 hash via
+  `mkpasswd -m sha512 -s`; finish writes it into the root line of
+  `/etc/shadow` through the S30data bind mount from
+  `/data/etc/shadow`. In-place write (not rename — rename would swap
+  the inode and detach the bind mount). Backup to
+  `/data/etc/shadow.bak` first. Verified on x86 (cold reboot with new
+  password, shell reached) and ARM (hash replaced; cold-reboot login
+  exercised implicitly via the RAUC cycle). T9 in `docs/testing.md`.
+
 ### Security
 
 - **D1-completion: bound the LUKS setup chain and bwrap probe.**

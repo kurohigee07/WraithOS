@@ -81,6 +81,7 @@ Run on QEMU with `-tpmdev emulator,id=tpm0 -device tpm-tis-device,tpmdev=tpm0`.
 | T6 | Firmware state changed (mutate a PCR-affecting input), reboot | Sealed unseal fails; plaintext fallback; `wraith-tpm-reseal` re-seals and works |
 | T7 (H3) | Fresh image + TPM, wizard with encryption password; observe `/boot/luks.key` after wizard completes | Plaintext removed; `/boot/.luks-sealed-verified` present; `/data` mounted; log shows `wizard: TPM finalized` |
 | T8 (H3, negative) | TPM present but `tpm2_clear` mid-wizard (seal succeeds, unseal-verify inside finalize fails) | `wizard: TPM finalize failed (plaintext retained)`; `/boot/luks.key` still present; boot falls back normally |
+| T9 (v0.53.1) | Fresh image, wizard with a new password, cold reboot, login | Root hash in `/etc/shadow` differs from `$6$2aAqow7...` (build default); `/data/etc/shadow.bak` exists; cold-reboot login with the wizard password succeeds |
 
 **Automated coverage for H3 (v0.53.x):** the H3 decision logic and
 exit-code mapping are covered by 8 unit tests in

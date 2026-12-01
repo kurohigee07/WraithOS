@@ -674,18 +674,18 @@ Important boundaries:
 
 - The embedded HTML does not currently expose the encryption-password input.
 - Finishing returns `reboot_required:true` but does not itself reboot the machine.
-- **Wizard does not update `/etc/shadow`.** Wizard hashes the admin
-  password with Argon2 and writes it to
-  `/data/wraith/admin.password.argon2`. `/etc/shadow` keeps the
-  build-time value (default `wraithos-admin-change-me`, or whatever
-  `WRAITH_ROOT_PASSWORD_HASH` was set to at build). System login via
-  serial console or SSH uses `/etc/shadow`, not the wizard file.
-  Operator must run `passwd` after the wizard, or set
-  `WRAITH_ROOT_PASSWORD_HASH` at build time to skip the default.
-  Incompatibility note: `/etc/shadow` uses crypt(3) format ($6$, $y$,
-  $2b$), not Argon2 PHC — the wizard file cannot be copied over.
-  Fixing this needs either an Argon2 PAM module in the image or a
-  brief plaintext passthrough to `chpasswd`. Tracked for v0.54.
+- **Wizard updates `/etc/shadow`.** Step1 computes a crypt(3) SHA-512
+  hash via `mkpasswd -m sha512 -s` alongside the Argon2 orchestrator
+  hash. Finish writes the crypt hash into the root line of
+  `/etc/shadow` after S30data restart succeeds. `/etc/shadow` itself
+  is a read-only squashfs file; S30data bind-mounts
+  `/data/etc/shadow` (on the LUKS ext4 partition) over it after
+  unlock, so the wizard's in-place write resolves to the writable
+  ext4 inode. In-place (not rename) because rename would swap the
+  `/data` inode and detach the bind mount. Pre-write value backed up
+  to `/data/etc/shadow.bak`. After wizard completion, serial console
+  and SSH accept the wizard password; `WRAITH_ROOT_PASSWORD_HASH` is
+  now only needed for images that skip the wizard.
 - Persisting an Argon2 hash does not automatically update orchestrator
   Bearer config either.
 - Persisting network TOML does not by itself teach S41network to apply static addressing.
