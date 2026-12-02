@@ -24,3 +24,12 @@ else
     echo "[post-build] WRAITH_ROOT_PASSWORD_HASH unset; using shipped default"
     echo "[post-build]   (production images MUST set this; see README.md)"
 fi
+
+# RAUC wrapper swap — /usr/bin/rauc becomes wrapper so PATH resolution
+# works for non-login shells (dropbear doesn't source /etc/profile).
+(cd "$TARGET_DIR" && if [ -f usr/bin/rauc ] && [ -f usr/local/bin/rauc ]; then
+    mv usr/bin/rauc usr/bin/rauc.real
+    cp usr/local/bin/rauc usr/bin/rauc
+    chmod 755 usr/bin/rauc
+    echo "  [post-build] RAUC wrapper installed at /usr/bin/rauc (real: rauc.real)"
+fi)

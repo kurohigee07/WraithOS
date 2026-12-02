@@ -2,7 +2,7 @@
 # RAUC wrapper: auto-inject --override-boot-slot for commands that need it.
 # WraithOS boots with dm-verity root (/dev/dm-0), which RAUC cannot match to
 # /dev/vdaN slots. Override is required on install/status/info.
-REAL_RAUC=/usr/bin/rauc
+REAL_RAUC=/usr/bin/rauc.real
 
 # Find first non-flag argument (the subcommand).
 CMD=""
