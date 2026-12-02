@@ -148,11 +148,11 @@ Use the [operations checklist](operations.md#pre-release-operational-checklist).
   5. Power cycle again: slot B persists, no demote, marker gone.
 
 ### E2E-3 — x86_64 in-place update
-- Status: **PASS** (2026-12-02, x86 QEMU).
+- Status: **PASS** (2026-12-02, x86 QEMU, released in v0.53.5).
 - Same code path as ARM (post-install handler, rehash, override-boot-slot).
 - Verified end-to-end:
   1. Fresh boot + wizard complete via HTTP API
-  2. Bundle v0.53.1-rauc-v2 uploaded (31.8 MB)
+  2. Bundle v0.53.5 uploaded (31.8 MB)
   3. `wraith-install-bundle` → RAUC copy → post-install handler →
      `wraith-verity-rehash` recompute tree (`db=7742 hs=7743`) + rewrite
      grub.cfg slot B

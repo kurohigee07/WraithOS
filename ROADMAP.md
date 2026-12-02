@@ -16,10 +16,11 @@ with a note.
 - `v0.53.1` — dm-verity in-place update hook, RAUC healthcheck,
   hardening, grubenv atomicity, bootcheck reboot-loop fix,
   H2/H3 completion, config/subprocess hardening
-- **post-v0.53.1 (unreleased)** — `http::post` Wasm host capability
-  with `http-post` split from `http-get`, CI aarch64 musl fix,
-  orchestrator config absolute-path restore (P0 — relative paths
-  crash-loop under init), wizard writes `/etc/shadow` via crypt(3)
+- `v0.53.5` — x86_64 E2E RAUC parity, `http::post` capability (split
+  from `http-get`), RAUC wrapper at `/usr/bin/rauc` (PATH fix for
+  non-login shells), dropbear enabled in x86 `.config`, init hardening
+  (sysctl, ulimit, PID guard, chmod), CI aarch64 musl fix, orchestrator
+  config absolute-path restore, wizard writes `/etc/shadow` via crypt(3)
   SHA-512 + `/data/etc/shadow` bind mount, adversarial Wasm demo
   (`evil.wasm`) demonstrating capability isolation
 

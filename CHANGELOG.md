@@ -8,6 +8,61 @@ describes the change theme. `v0.30` was not released.
 Crate manifests declare `0.1.0`; the tags are the release units.
 Releases before `v0.24.0` are not itemized here; see commit history.
 
+## [v0.53.5] - 2026-12-02
+
+### Added — x86_64 E2E RAUC parity, `http::post`, RAUC wrapper PATH fix
+- `http::post` Wasm host capability — split from `http-get` via
+  `http-post` capability variant. Same `allowed_hosts` check and 16 MiB
+  body cap as `http::get`. Verified end-to-end on x86 QEMU (guest ->
+  host function -> HTTPS POST to httpbin.org -> 381-byte response).
+- **x86_64 in-place RAUC update: PASS** (end-to-end verified). Full cycle:
+  bundle install -> RAUC copy -> post-install handler -> verity tree
+  recompute (`wraith-verity-rehash`) -> grub.cfg slot B rewrite -> poweroff
+  -> slot B boot with new hash -> healthcheck `readyz 200` ->
+  `rauc status mark-good` -> bootenv commit (`slot=B good=1 lkg=B`).
+  Hash A != hash B (tree recomputed).
+- RAUC wrapper at `/usr/bin/rauc` — auto-injects `--override-boot-slot`
+  for `install`/`status`/`info`, so non-login shells (dropbear) resolve
+  correctly without `/usr/local/bin` on PATH. Real binary at `rauc.real`.
+- Dropbear enabled in x86 `.config` — was disabled via
+  `# BR2_PACKAGE_DROPBEAR is not set` overriding the defconfig. SSH now
+  works after wizard without requiring a reboot.
+- Init hardening: `S00sysctl` (`dmesg_restrict`, `kptr_restrict`,
+  `perf_event_paranoid`, `tcp_syncookies`, `rp_filter`), `ulimit` caps
+  (orchestrator + login shells), `chmod 700` on `/data/orchestrator`,
+  `chmod 755` on `/data/modules` + `/data/wraith`.
+- `inittab` watchdog dedup — removed duplicate `sysinit` invocation,
+  respawn-only.
+- `S99wraith-init` PID file guard — prevents watchdog-triggered restart
+  from spawning a second orchestrator and hitting `database is locked`.
+
+### Fixed
+- `wraith-verity-rehash`: temp dir `/run/wraith/verity-rehash` ->
+  `/data/wraith/verity-rehash`. `/run` is a 32 MiB tmpfs; squashfs is
+  ~32 MB, so the extract hit ENOSPC and the post-install handler exited 1
+  with no visible error, leaving the slot with the old verity tree
+  (boot B panicked `dm-verity device corrupted`).
+- `main.rs` `HOME` fallback: `HOME=/` or empty produced `//.cargo`. Now
+  normalizes to `/root`.
+- `post-build.sh` RAUC wrapper swap made idempotent — a second rebuild
+  was overwriting the real binary (`rauc.real`) with the wrapper
+  (1007-byte script), so `rauc.real` no longer resolved.
+- `wraithos_x86_64_defconfig` / `wraithos_aarch64_defconfig`: `/path/to/`
+  placeholders in `BR2_ROOTFS_POST_BUILD_SCRIPT` and
+  `BR2_ROOTFS_POST_IMAGE_SCRIPT` replaced with real external-tree paths.
+
+### Verified
+- ARM aarch64 (QEMU TCG): E2E RAUC in-place update PASS.
+- x86_64 (QEMU BIOS): E2E RAUC in-place update PASS.
+- CI green: fmt, clippy, tests, sample-plugin wasm, x86_64 musl,
+  aarch64 musl.
+
+### Known gaps
+- No hardware validation — all tests QEMU-only.
+- x86_64 Secure Boot disabled after v0.51 key loss (per-device keys
+  pending).
+- eBPF runtime observability not implemented.
+
 ## [v0.53.1-update-hook] - 2026-11-18
 
 ### Added — in-place dm-verity update hook

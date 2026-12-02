@@ -141,10 +141,10 @@ build-time default. The pre-write value is backed up to
 The appliance is not a cloud image. It's a disk image that boots to a
 wizard on serial console, then provisions itself from there.
 
-    curl -LO https://github.com/kurohigee07/WraithOS/releases/download/v0.53.1-update-hook/wraithos-x86_64-v0.53.1-update-hook.img
+    curl -LO https://github.com/kurohigee07/WraithOS/releases/download/v0.53.5/wraithos-x86_64-v0.53.5.img
 
     qemu-system-x86_64 -machine pc -cpu max -m 1024 -smp 2 \
-    -drive file=wraithos-x86_64-v0.53.1-update-hook.img,format=raw,if=virtio \
+    -drive file=wraithos-x86_64-v0.53.5.img,format=raw,if=virtio \
     -netdev user,id=net0,hostfwd=tcp::2223-:22 \
     -device virtio-net-pci,netdev=net0 \
     -serial mon:stdio -no-reboot

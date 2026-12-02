@@ -1,10 +1,10 @@
 # State
 
-**Version:** 0.53.1 (tag `v0.53.1-update-hook`) + post-tag commits on `main`
+**Version:** 0.53.5 (tag `v0.53.5`)
 
 ## What works (verified)
 
-### Wasm host capabilities (post-v0.53.1, on `main`)
+### Wasm host capabilities (v0.53.5)
 - `http::get` — HTTPS GET, `allowed_hosts` check, 16 MiB body cap
 - `http::post` — HTTPS POST with `http-post` capability split from `http-get`,
   same `allowed_hosts` + body cap. Verified end-to-end on x86 QEMU:
