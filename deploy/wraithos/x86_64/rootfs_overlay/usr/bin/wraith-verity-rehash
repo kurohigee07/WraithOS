@@ -29,7 +29,7 @@ HS=$(( DB + 1 ))
 DL=$(( DB * 8 ))
 echo "rehash: $TARGET slot=$BOOTNAME sz=$SZ db=$DB hs=$HS dl=$DL"
 
-TMPD=/run/wraith/verity-rehash
+TMPD=/data/wraith/verity-rehash
 mkdir -p "$TMPD"
 SQ="$TMPD/sq"
 TREE="$TMPD/tree"
