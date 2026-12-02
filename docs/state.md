@@ -27,7 +27,12 @@
   `/data/etc/shadow`. Cold-reboot login with the wizard password succeeds.
   Backup at `/data/etc/shadow.bak`.
 - `http::post` verified end-to-end via QEMU.
-- Full RAUC E2E cycle **pending** — see `docs/testing.md` E2E-3.
+- In-place RAUC update: **PASS** (2026-12-02). `wraith-install-bundle` ->
+  RAUC copy -> `[handlers] post-install` -> `wraith-verity-rehash`
+  recompute tree + grub.cfg slot B rewrite -> poweroff -> slot B boot with
+  new hash -> healthcheck `readyz 200` -> `rauc status mark-good` ->
+  bootenv commit (`slot=B good=1 lkg=B ORDER=B A`). Hash A != B.
+  See `docs/testing.md` E2E-3.
 
 ### ARM aarch64 (QEMU TCG, v0.53.1 + post-tag)
 - Fresh boot: dm-verity chain OK, root squashfs mounted read-only.
