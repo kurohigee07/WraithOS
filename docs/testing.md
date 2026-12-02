@@ -148,9 +148,18 @@ Use the [operations checklist](operations.md#pre-release-operational-checklist).
   5. Power cycle again: slot B persists, no demote, marker gone.
 
 ### E2E-3 — x86_64 in-place update
-- Status: DEFERRED (next milestone).
+- Status: **PASS** (2026-12-02, x86 QEMU).
 - Same code path as ARM (post-install handler, rehash, override-boot-slot).
-  x86 build + fresh boot verified; RAUC cycle pending.
+- Verified end-to-end:
+  1. Fresh boot + wizard complete via HTTP API
+  2. Bundle v0.53.1-rauc-v2 uploaded (31.8 MB)
+  3. `wraith-install-bundle` → RAUC copy → post-install handler →
+     `wraith-verity-rehash` recompute tree (`db=7742 hs=7743`) + rewrite
+     grub.cfg slot B
+  4. Poweroff → boot slot B → healthcheck `readyz 200` → `rauc status
+     mark-good` → bootenv commit
+  5. Hash A `1b90458e...` ≠ hash B `4fc23b69...` (recomputed)
+  6. Bootenv `slot=B good=1 tries=0 lkg=B ORDER=B A`
 - Runtime capability verified (2026-11-26, x86 QEMU): `http::post` tested
   end-to-end. Guest → host function → HTTPS POST to `httpbin.org/post` →
   381-byte response. `http-post` split from `http-get` works as documented.

@@ -44,7 +44,6 @@
 
 | Item | Target |
 |------|--------|
-| x86_64 E2E RAUC cycle | next milestone |
 | ARM cold-reboot login test (shadow persistence) | implicit via RAUC cycle, standalone test pending |
 | H3 TPM final sign-off | next milestone |
 | Bare metal boot / real HW validation | after hardware grant |
