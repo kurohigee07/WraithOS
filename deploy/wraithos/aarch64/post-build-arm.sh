@@ -65,9 +65,15 @@ echo "[post-build] Done"
 
 # RAUC wrapper swap — /usr/bin/rauc becomes wrapper so PATH resolution
 # works for non-login shells (dropbear doesn't source /etc/profile).
-(cd "$TARGET_DIR" && if [ -f usr/bin/rauc ] && [ -f usr/local/bin/rauc ]; then
-    mv usr/bin/rauc usr/bin/rauc.real
-    cp usr/local/bin/rauc usr/bin/rauc
-    chmod 755 usr/bin/rauc
-    echo "  [post-build] RAUC wrapper installed at /usr/bin/rauc (real: rauc.real)"
-fi)
+(cd "$TARGET_DIR" && \
+    if [ -f usr/bin/rauc.real ] && [ ! -L usr/bin/rauc.real ]; then
+        # Already swapped in a prior build; refresh wrapper only.
+        cp usr/local/bin/rauc usr/bin/rauc
+        chmod 755 usr/bin/rauc
+        echo "  [post-build] RAUC wrapper refreshed (real: rauc.real)"
+    elif [ -f usr/bin/rauc ] && [ -f usr/local/bin/rauc ]; then
+        mv usr/bin/rauc usr/bin/rauc.real
+        cp usr/local/bin/rauc usr/bin/rauc
+        chmod 755 usr/bin/rauc
+        echo "  [post-build] RAUC wrapper installed (real: rauc.real)"
+    fi)
