@@ -53,7 +53,7 @@
 | H3 TPM final sign-off | next milestone |
 | Bare metal boot / real HW validation | after hardware grant |
 | Bit-identical reproducible builds | v0.54 (mtimes, mksquashfs thread scheduling) |
-| Repo defconfig `/path/to/` placeholder strategy | decide wrapper-script vs literal-placeholder |
+| ~~Repo defconfig `/path/to/` placeholder strategy~~ | resolved — both defconfigs use `$(BR2_EXTERNAL_WRAITHOS_PATH)` |
 | Git history email purge | GitHub support ticket in flight |
 
 ## Critical invariants
