@@ -8,6 +8,42 @@ describes the change theme. `v0.30` was not released.
 Crate manifests declare `0.1.0`; the tags are the release units.
 Releases before `v0.24.0` are not itemized here; see commit history.
 
+## [v0.53.6] - 2026-12-05
+
+### Security
+- **`tcp-connect` default-deny:** `TcpConnect` capability gains an
+  `allowed_hosts` field. `check_tcp` now rejects an empty allowlist — a
+  guest with `tcp-connect` must declare explicit hosts. Closes the
+  default-allow gap where a Wasm module could reach internal/arbitrary
+  hosts (`169.254.169.254`, RFC1918 ranges, arbitrary external IPs) if
+  `tcp_hosts` was unset. HTTP (`http::get` / `http::post`) already
+  required explicit `allowed_hosts`; TCP now matches.
+
+### Changed
+- `wraith-help` rewritten in English — removed Indonesian strings; added
+  `rauc status` / `rauc install` hints (the RAUC wrapper at `/usr/bin/rauc`
+  auto-injects `--override-boot-slot`).
+- **Portable defconfigs:** both `wraithos_x86_64_defconfig` and
+  `wraithos_aarch64_defconfig` use `$(BR2_EXTERNAL_WRAITHOS_PATH)` instead
+  of `/path/to/...` placeholders. Build with `BR2_EXTERNAL=<external-tree>`
+  and the variable resolves — no path edits per host.
+- **`Makefile` wrapper** at repo root: `make build-x86`, `make build-arm`,
+  `make defconfig-x86`, `make defconfig-arm`, `make clean-x86`,
+  `make clean-arm`. Passes `BR2_EXTERNAL=` and `BUILDROOT=` for you.
+
+### Fixed
+- CI `cargo fmt --check` now passes across all crates (the `TcpConnect`
+  struct-variant reformatting from v0.53.5 was pending).
+
+### Compatibility
+- **Breaking change for module uploads:** a capability sidecar of
+  `[{"type":"tcp-connect","allowed_ports":[443]}]` **without**
+  `"allowed_hosts"` is now rejected at execute time. Add
+  `"allowed_hosts": ["<hostname>"]` explicitly. `http-get` / `http-post`
+  were already this way; TCP now matches.
+- Images built before v0.53.6 lack the `/usr/bin/rauc` wrapper /
+  `/usr/bin/rauc.real` split. Use a fresh image or a RAUC update.
+
 ## [v0.53.5] - 2026-12-02
 
 ### Added — x86_64 E2E RAUC parity, `http::post`, RAUC wrapper PATH fix

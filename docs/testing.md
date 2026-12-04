@@ -148,7 +148,7 @@ Use the [operations checklist](operations.md#pre-release-operational-checklist).
   5. Power cycle again: slot B persists, no demote, marker gone.
 
 ### E2E-3 — x86_64 in-place update
-- Status: **PASS** (2026-12-02, x86 QEMU, released in v0.53.5).
+- Status: **PASS** (2026-12-02 x86 QEMU; re-verified v0.53.6).
 - Same code path as ARM (post-install handler, rehash, override-boot-slot).
 - Verified end-to-end:
   1. Fresh boot + wizard complete via HTTP API

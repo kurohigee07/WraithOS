@@ -23,6 +23,11 @@ with a note.
   config absolute-path restore, wizard writes `/etc/shadow` via crypt(3)
   SHA-512 + `/data/etc/shadow` bind mount, adversarial Wasm demo
   (`evil.wasm`) demonstrating capability isolation
+- `v0.53.6` — `tcp-connect` default-deny (`allowed_hosts` required),
+  `wraith-help` rewritten in English, portable defconfigs via
+  `$(BR2_EXTERNAL_WRAITHOS_PATH)`, `Makefile` build wrapper
+  (`build-x86` / `build-arm` / `clean-x86` / `clean-arm`), `cargo fmt`
+  CI fix
 
 ## v0.54 — hardware validation (target: 2027-Q1)
 

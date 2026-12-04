@@ -1,15 +1,16 @@
 # State
 
-**Version:** 0.53.5 (tag `v0.53.5`)
+**Version:** 0.53.6 (tag `v0.53.6`)
 
 ## What works (verified)
 
-### Wasm host capabilities (v0.53.5)
+### Wasm host capabilities (v0.53.6)
 - `http::get` — HTTPS GET, `allowed_hosts` check, 16 MiB body cap
 - `http::post` — HTTPS POST with `http-post` capability split from `http-get`,
   same `allowed_hosts` + body cap. Verified end-to-end on x86 QEMU:
   guest → host function → HTTPS POST to `httpbin.org` → 381-byte response.
-- `tcp::connect/read/write/close` — raw socket, `allowed_ports` check
+- `tcp::connect/read/write/close` — raw socket, `allowed_ports` **and**
+  `allowed_hosts` required (default-deny as of v0.53.6)
 - `events::emit`, `log`
 - CI green: fmt, clippy, tests, sample-plugin wasm, x86_64 musl, aarch64 musl.
 - `evil.wasm` demo guest (`evil-plugin/` crate) exercises each capability
