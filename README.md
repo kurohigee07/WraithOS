@@ -81,7 +81,10 @@ Built with Buildroot 2024.02.9. External tree: `deploy/wraithos/`.
 Prereqs: Buildroot 2024.02.9 source, host toolchain per Buildroot
 manual (`debian:bookworm` works), ~20 GiB disk per arch.
 
-The defconfigs use `/path/to/wraithos-br2-ext/board/wraithos/`
+Shortcut: `make build-x86` / `make build-arm` from the repo root (see
+`Makefile`). It passes `BR2_EXTERNAL=` and handles `make -C buildroot`.
+
+Manual path below. The defconfigs use `/path/to/wraithos-br2-ext/board/wraithos/`
 (x86) / `/path/to/wraithos-aarch64-br2-ext/board/wraithos/` (aarch64)
 as placeholders. Buildroot doesn't expand env vars in defconfigs, so
 you apply the defconfig then `sed` the placeholder out of `.config`
