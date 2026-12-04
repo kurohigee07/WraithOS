@@ -190,6 +190,7 @@ impl Default for Config {
                 },
                 Capability::TcpConnect {
                     allowed_ports: vec![443],
+                    allowed_hosts: vec!["example.com".to_string()],
                 },
             ],
         }

@@ -57,8 +57,9 @@ impl CapabilitySet {
                     set.http_post_hosts
                         .extend(allowed_hosts.iter().map(|h| HostMatcher::parse(h)));
                 }
-                Capability::TcpConnect { allowed_ports } => {
+                Capability::TcpConnect { allowed_ports, allowed_hosts } => {
                     set.tcp_ports.extend(allowed_ports.iter().copied());
+                    set.tcp_hosts.extend(allowed_hosts.iter().map(|h| HostMatcher::parse(h)));
                 }
                 Capability::DbQuery { allowed_tables } => {
                     set.db_tables.extend(allowed_tables.iter().cloned());
@@ -104,7 +105,14 @@ impl CapabilitySet {
                 "tcp port {port} not allowed"
             )));
         }
-        if !self.tcp_hosts.is_empty() && !self.tcp_hosts.iter().any(|m| m.matches(host)) {
+        // Default-deny: an empty allowlist must not mean "all hosts allowed".
+        // A guest with tcp-connect must declare explicit allowed_hosts.
+        if self.tcp_hosts.is_empty() {
+            return Err(OrchestratorError::CapabilityDenied(
+                "tcp capability requires explicit allowed_hosts (default-deny)".into(),
+            ));
+        }
+        if !self.tcp_hosts.iter().any(|m| m.matches(host)) {
             return Err(OrchestratorError::CapabilityDenied(format!(
                 "tcp host '{host}' not allowed"
             )));
@@ -245,6 +253,7 @@ mod tests {
             },
             Capability::TcpConnect {
                 allowed_ports: vec![443],
+                allowed_hosts: vec!["api.example.com".into()],
             },
         ]);
         let subset = CapabilitySet::from_capabilities(&[Capability::HttpGet {
@@ -257,6 +266,7 @@ mod tests {
         assert!(over.is_subset_of(&ceiling).is_err());
         let over_port = CapabilitySet::from_capabilities(&[Capability::TcpConnect {
             allowed_ports: vec![8443],
+            allowed_hosts: vec!["over.example.com".into()],
         }]);
         assert!(over_port.is_subset_of(&ceiling).is_err());
     }

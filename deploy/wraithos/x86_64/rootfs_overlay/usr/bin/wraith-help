@@ -5,28 +5,33 @@ cat << 'HELP'
   ─────────────────────────
 
   System:
-    rauc status              → gak tersedia (custom A/B)
-    cat /proc/cmdline        → cek slot aktif (slot=A atau B)
-    mount | grep 'on / '     → cek rootfs
+    cat /proc/cmdline        → check active slot (slot=A or B)
+    mount | grep 'on / '     → check rootfs
+    free -m                  → memory usage
 
   Orchestrator:
     wget -qO- http://127.0.0.1:9090/healthz
     wget -qO- http://127.0.0.1:9090/metrics
     wget -qO- http://127.0.0.1:9090/debug/state
-    cat /var/lib/orchestrator/wraith.log   → log
+    cat /var/lib/orchestrator/wraith.log   → logs
 
   Modules:
-    ls /modules                              → daftar modul
-    wraith list                              → list via CLI (kalau ada binary)
+    ls /modules                              → list modules
+    wraith list                              → list via CLI (if binary present)
 
   Update:
-    wraith-update /path/to/rootfs.squashfs   → update ke slot lain
-    rm /boot/boot_b && reboot                → rollback ke A
-    ls /boot/                                → cek marker
+    wraith-update /path/to/rootfs.squashfs   → update to other slot
+    wraith-install-bundle /path/to/b.raucb   → install RAUC bundle
+    rm /boot/boot_b && reboot                → rollback to A
+    ls /boot/                                → check markers
+
+  RAUC:
+    rauc status              → slot states (auto-injects --override-boot-slot)
+    rauc install <bundle>    → install bundle (auto-injects override)
 
   Persistent data:
     /data/orchestrator   → DB, logs
-    /data/modules        → Wasm modul
+    /data/modules        → Wasm modules
     /data/wraith         → config
 
 HELP

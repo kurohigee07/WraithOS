@@ -1,36 +1,37 @@
 #!/bin/sh
-cat << 'HELP_TEXT'
+cat << 'HELP'
 
   WraithOS Quick Reference
-  ------------------------
+  ─────────────────────────
 
   System:
-    cat /proc/cmdline              -> active boot slot (slot=A or B)
-    mount | grep ' / '            -> active rootfs
-    wraith-bootenv show           -> boot contract state
-    wraith-bootcheck; echo $?    -> liveness proof (0 = healthy)
+    cat /proc/cmdline        → check active slot (slot=A or B)
+    mount | grep 'on / '     → check rootfs
+    free -m                  → memory usage
 
   Orchestrator:
     wget -qO- http://127.0.0.1:9090/healthz
     wget -qO- http://127.0.0.1:9090/metrics
-    wget -qO- http://127.0.0.1:9090/wizard/status
+    wget -qO- http://127.0.0.1:9090/debug/state
+    cat /var/lib/orchestrator/wraith.log   → logs
 
   Modules:
-    ls /modules
+    ls /modules                              → list modules
+    wraith list                              → list via CLI (if binary present)
 
   Update:
-    wraith-update /path/to/rootfs.squashfs
-    reboot
+    wraith-update /path/to/rootfs.squashfs   → update to other slot
+    wraith-install-bundle /path/to/b.raucb   → install RAUC bundle
+    rm /boot/boot_b && reboot                → rollback to A
+    ls /boot/                                → check markers
 
-  Boot contract:
-    wraith-bootenv show
-    wraith-bootenv trial B
-    wraith-bootenv commit
-    wraith-bootenv demote
+  RAUC:
+    rauc status              → slot states (auto-injects --override-boot-slot)
+    rauc install <bundle>    → install bundle (auto-injects override)
 
   Persistent data:
-    /data/orchestrator   -> DB, logs, wizard state
-    /data/modules        -> Wasm modules
-    /data/wraith         -> config
+    /data/orchestrator   → DB, logs
+    /data/modules        → Wasm modules
+    /data/wraith         → config
 
-HELP_TEXT
+HELP
