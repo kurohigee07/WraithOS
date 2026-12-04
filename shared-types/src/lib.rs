@@ -20,17 +20,25 @@ pub struct ModuleManifest {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
 #[serde(tag = "type", rename_all = "kebab-case")]
 pub enum Capability {
-    HttpGet { allowed_hosts: Vec<String> },
-    HttpPost { allowed_hosts: Vec<String> },
+    HttpGet {
+        allowed_hosts: Vec<String>,
+    },
+    HttpPost {
+        allowed_hosts: Vec<String>,
+    },
     TcpConnect {
         #[serde(default)]
         allowed_ports: Vec<u16>,
         #[serde(default)]
         allowed_hosts: Vec<String>,
     },
-    DbQuery { allowed_tables: Vec<String> },
+    DbQuery {
+        allowed_tables: Vec<String>,
+    },
     Log,
-    EmitEvent { allowed_kinds: Vec<String> },
+    EmitEvent {
+        allowed_kinds: Vec<String>,
+    },
 }
 
 /// Per-module resource quota. Semua field 0 = inherit global / unlimited.

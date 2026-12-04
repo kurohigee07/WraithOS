@@ -57,9 +57,13 @@ impl CapabilitySet {
                     set.http_post_hosts
                         .extend(allowed_hosts.iter().map(|h| HostMatcher::parse(h)));
                 }
-                Capability::TcpConnect { allowed_ports, allowed_hosts } => {
+                Capability::TcpConnect {
+                    allowed_ports,
+                    allowed_hosts,
+                } => {
                     set.tcp_ports.extend(allowed_ports.iter().copied());
-                    set.tcp_hosts.extend(allowed_hosts.iter().map(|h| HostMatcher::parse(h)));
+                    set.tcp_hosts
+                        .extend(allowed_hosts.iter().map(|h| HostMatcher::parse(h)));
                 }
                 Capability::DbQuery { allowed_tables } => {
                     set.db_tables.extend(allowed_tables.iter().cloned());
