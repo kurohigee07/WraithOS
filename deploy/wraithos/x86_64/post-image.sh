@@ -13,10 +13,8 @@ HOST_D="${HOST_DIR:-${BASE_DIR}/host}"
 export PATH="${HOST_D}/bin:${PATH}"
 
 # GRUB core dir (build tree → fallback backup)
-GRUB_CORE_DIR="${BUILD_D}/grub2-2.12/build-i386-pc/grub-core"
-if [ ! -d "$GRUB_CORE_DIR" ]; then
-    GRUB_CORE_DIR="$HOME/wraithos-phase2-backup/grub-modules/grub-core"
-fi
+GRUB_CORE_DIR="$(ls -d "${BUILD_D}"/grub2-*/build-i386-pc/grub-core 2>/dev/null | head -n1)
+[ -d "$GRUB_CORE_DIR" ] || GRUB_CORE_DIR="${HOST_D}/lib/grub/i386-pc"
 if [ ! -d "$GRUB_CORE_DIR" ]; then
     echo "[err] GRUB core dir not found"
     exit 1
@@ -58,8 +56,8 @@ if [ -n "${WRAITH_SB_KEYS:-}" ]; then
     echo "  bzImage signed: $(stat -c%s "$BOOT_STAGE/bzImage") bytes"
     cp "$BOOT_STAGE/bzImage" "${BIN_DIR}/bzImage"
     echo "  staged signed bzImage → BIN_DIR ($(stat -c%s "${BIN_DIR}/bzImage") bytes)"
-    EFI_GRUB_CORE="${BUILD_D}/grub2-2.12/build-x86_64-efi/grub-core"
-    [ -d "$EFI_GRUB_CORE" ] || { echo "[err] no x86_64-efi GRUB build tree"; exit 1; }
+    EFI_GRUB_CORE="( ls -d "${BUILD_D}"/grub2-*/build-x86_64-efi/grub-core 2>/dev/null | head -n1)
+    [ -d "$EFI_GRUB_CORE" ] || EFI_GRUB_CORE="${HOST_D}/lib/grub/x86_64-efi"
     mkdir -p "$BOOT_STAGE/EFI/BOOT"
     "$GRUB_MKIMAGE" -d "$EFI_GRUB_CORE" -O x86_64-efi -o "$BOOT_STAGE/EFI/BOOT/BOOTX64.EFI.unsigned" -p "/EFI/BOOT" boot linux ext2 fat squash4 part_msdos part_gpt normal efi_gop efi_uga all_video search test loadenv configfile serial terminal echo || exit 1
     sbsign --key "$TMPKEY" --cert "$WRAITH_SB_KEYS/db.crt" --output "$BOOT_STAGE/EFI/BOOT/BOOTX64.EFI" "$BOOT_STAGE/EFI/BOOT/BOOTX64.EFI.unsigned" || exit 1
