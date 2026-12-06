@@ -73,3 +73,42 @@
   is `/dev/dm-0`, not `/dev/vdaN`.
 - Every subprocess invocation in the orchestrator is bounded
   (`tokio::time::timeout` or `kill_on_drop` + timeout); see v0.53.1 D1.
+
+## Untested paths (verified gaps)
+
+Every row below is cross-checked against source + tests at v0.53.6.
+"Confirmed" means no test exists. "Partial" means some coverage exists
+but a specific layer is not exercised.
+
+| Path | Coverage | Target |
+|------|----------|--------|
+| Power loss mid-RAUC write (real cut, not graceful poweroff) | **None** — only graceful QEMU restart in E2E-2/E2E-3 | M3 (hardware) |
+| Healthcheck fail path (`mark-bad` -> `demote` -> reboot A) | **None** — only success path exercised | M1 (test harness) |
+| TPM device path (T1, T3, T5–T8) | H3 decision logic = 8 unit tests (mocked scripts); device path = zero E2E (swtpm broken QEMU 10.1/8.2) | M3 (hardware TPM) |
+| `enable_build=true` module-build pipeline | Preflight `bwrap --version` probe exists; no end-to-end build | v0.55 |
+| Multi-tenant full lifecycle (upload -> execute -> audit per tenant) | Middleware auth tested (M4 tests); per-tenant E2E absent | v0.55 |
+| Concurrent module stress (N>2 parallel execute) | Semaphore code exists; no stress test | v0.55 |
+
+## Design gaps (not bugs, documented)
+
+- **DNS hijack in `tcp::connect`:** `check_tcp` matches the *hostname
+  string*, then `TcpStream::connect` resolves DNS internally. A
+  hijacked or poisoned DNS that resolves an allowlisted hostname to
+  an internal IP is not caught. `http::get`/`http::post` share this
+  via `reqwest` + rustls (hostname verification catches cert mismatch,
+  not DNS pinning).
+  Mitigation: M1 `cgroup_skb/egress` enforces at IP layer, closing
+  this gap. Also relates to v0.53.6 `tcp-connect` default-deny: the
+  allowlist is hostname-based, not IP-based.
+- **IPv6 wildcard bypass:** `HostMatcher` is string-only. A wildcard
+  `allowed_hosts=["*"]` matches any string, including IPv6 literals
+  (`[::1]`, `[::ffff:127.0.0.1]`). Exact-match IPv6 works only if the
+  caller passes the bracketed form. Not a parser bug — a policy gap
+  when `*` is used.
+- **`/data` unavailable -> wizard re-trigger:** if LUKS unlock fails
+  after provisioning (TPM cleared, key lost), `S30data` falls back to
+  tmpfs `/etc/wraith` and `/data` stays unmounted. `wizard.rs` checks
+  `data_dir` (= `/var/lib/orchestrator`, tmpfs after fallback), sees
+  no `wizard.complete`, and re-opens the wizard. This is by design
+  (recovery path), but means the original admin password and any
+  `/data` state are lost until the operator re-provisions.
