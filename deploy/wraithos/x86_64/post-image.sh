@@ -14,9 +14,21 @@ export PATH="${HOST_D}/bin:${PATH}"
 
 # GRUB core dir (build tree → fallback backup)
 GRUB_CORE_DIR="$(ls -d "${BUILD_D}"/grub2-*/build-i386-pc/grub-core 2>/dev/null | head -n1)"
-[ -d "$GRUB_CORE_DIR" ] || GRUB_CORE_DIR="${HOST_D}/lib/grub/i386-pc"
+if [ -z "$GRUB_CORE_DIR" ] || [ ! -d "$GRUB_CORE_DIR" ]; then
+    for cand in "${HOST_D}/lib/grub/i386-pc" "/usr/lib/grub/i386-pc"; do
+        if [ -d "$cand" ]; then
+            GRUB_CORE_DIR="$cand"
+            break
+        fi
+    done
+fi
 if [ ! -d "$GRUB_CORE_DIR" ]; then
-    echo "[err] GRUB core dir not found"
+    echo "[err] GRUB core dir not found" >&2
+    echo "      tried:" >&2
+    echo "        ${BUILD_D}/grub2-*/build-i386-pc/grub-core" >&2
+    echo "        ${HOST_D}/lib/grub/i386-pc" >&2
+    echo "        /usr/lib/grub/i386-pc" >&2
+    echo "      hint: build grub2 ('make grub2') or provide host grub tools for i386-pc" >&2
     exit 1
 fi
 

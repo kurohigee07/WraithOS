@@ -6,10 +6,22 @@ BUILD_D="${BUILD_DIR:-${BASE_DIR}/build}"
 HOST_D="${HOST_DIR:-${BASE_DIR}/host}"
 export PATH="${HOST_D}/bin:${PATH}"
 
-GRUB_CORE_DIR="${BUILD_D}/grub2-2.12/build-arm64-efi/grub-core"
+GRUB_CORE_DIR="$(ls -d "${BUILD_D}"/grub2-*/build-arm64-efi/grub-core 2>/dev/null | head -n1)"
+if [ -z "$GRUB_CORE_DIR" ] || [ ! -d "$GRUB_CORE_DIR" ]; then
+    for cand in "${HOST_D}/lib/grub/arm64-efi" "/usr/lib/grub/arm64-efi"; do
+        if [ -d "$cand" ]; then
+            GRUB_CORE_DIR="$cand"
+            break
+        fi
+    done
+fi
 if [ ! -d "$GRUB_CORE_DIR" ]; then
-    echo "[err] GRUB arm64-efi not found: $GRUB_CORE_DIR"
-    ls -la "${BUILD_D}/grub2-2.12/" 2>/dev/null
+    echo "[err] GRUB arm64-efi core dir not found" >&2
+    echo "      tried:" >&2
+    echo "        ${BUILD_D}/grub2-*/build-arm64-efi/grub-core" >&2
+    echo "        ${HOST_D}/lib/grub/arm64-efi" >&2
+    echo "        /usr/lib/grub/arm64-efi" >&2
+    echo "      hint: build grub2 ('make grub2') or provide host grub tools for arm64-efi" >&2
     exit 1
 fi
 
