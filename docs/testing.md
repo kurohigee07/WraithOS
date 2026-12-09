@@ -163,3 +163,24 @@ Use the [operations checklist](operations.md#pre-release-operational-checklist).
 - Runtime capability verified (2026-11-26, x86 QEMU): `http::post` tested
   end-to-end. Guest → host function → HTTPS POST to `httpbin.org/post` →
   381-byte response. `http-post` split from `http-get` works as documented.
+
+
+## v0.53.6 Manual Security Validation (QEMU, 2026-12-09)
+
+These tests were executed manually on QEMU to validate the security invariants and untested paths from `docs/state.md`.
+
+### T10 — dm-verity Tamper Detection
+- **Action:** Corrupted 1 byte in the raw disk image at offset 70,000,000. Booted the image and executed `find / -xdev -type f -exec cat {} + > /dev/null` to force a full read.
+- **Result:** PASS. Kernel triggered `dm-verity device corrupted` and panicked immediately.
+
+### T11 — Healthcheck Fail & Rollback
+- **Action:** Armed trial boot for Slot B (`wraith-bootenv trial B`), rebooted, and immediately killed the orchestrator (`killall wraith-init`).
+- **Result:** PASS. After 60 seconds, the healthcheck timed out, marked the slot as bad, and rebooted. The system successfully rolled back to Slot A (`slot=A other=B`).
+
+### T12 — Wasm Capability Sandbox
+- **Action:** Uploaded and executed `evil.wasm` (a module that attempts unauthorized syscalls and network access).
+- **Result:** PASS. The orchestrator denied `http_get` (`host 'evil.internal' not allowed`) and `tcp_connect` (`port 22 not allowed`). Only `emit_event` (allowed globally) succeeded.
+
+### T13 — Multi-Tenant Auth Isolation
+- **Action:** Configured `require_auth=true` with tokens for `default` and `alice`. Attempted cross-tenant execution.
+- **Result:** PASS. Requests without a token returned `401 Unauthorized`. Token `rahasia_alice` successfully accessed `/t/alice/modules` (200 OK) but was rejected on the default tenant route (401 Unauthorized).

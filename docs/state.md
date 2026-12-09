@@ -83,11 +83,11 @@ but a specific layer is not exercised.
 | Path | Coverage | Target |
 |------|----------|--------|
 | Power loss mid-RAUC write (real cut, not graceful poweroff) | **None** — only graceful QEMU restart in E2E-2/E2E-3 | M3 (hardware) |
-| Healthcheck fail path (`mark-bad` -> `demote` -> reboot A) | **None** — only success path exercised | M1 (test harness) |
 | TPM device path (T1, T3, T5–T8) | H3 decision logic = 8 unit tests (mocked scripts); device path = zero E2E (swtpm broken QEMU 10.1/8.2) | M3 (hardware TPM) |
 | `enable_build=true` module-build pipeline | Preflight `bwrap --version` probe exists; no end-to-end build | v0.55 |
-| Multi-tenant full lifecycle (upload -> execute -> audit per tenant) | Middleware auth tested (M4 tests); per-tenant E2E absent | v0.55 |
 | Concurrent module stress (N>2 parallel execute) | Semaphore code exists; no stress test | v0.55 |
+
+*Note: Healthcheck rollback, dm-verity tamper detection, Wasm sandbox isolation, and Multi-tenant auth isolation have been manually verified on QEMU (see `docs/testing.md`).*
 
 ## Design gaps (not bugs, documented)
 

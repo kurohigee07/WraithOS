@@ -147,10 +147,12 @@ wizard on serial console, then provisions itself from there.
     curl -LO https://github.com/kurohigee07/WraithOS/releases/download/v0.53.6/wraithos-x86_64-v0.53.6.img
 
     qemu-system-x86_64 -machine pc -cpu max -m 1024 -smp 2 \
-    -drive file=wraithos-x86_64-v0.53.6.img,format=raw,if=virtio \
-    -netdev user,id=net0,hostfwd=tcp::2223-:22 \
-    -device virtio-net-pci,netdev=net0 \
-    -serial mon:stdio -no-reboot
+  -drive file=wraithos-x86_64-v0.53.6.img,format=raw,if=virtio,cache=writethrough \
+  -netdev user,id=net0,hostfwd=tcp::2222-:22 \
+  -device virtio-net-pci,netdev=net0,romfile= \
+  -serial mon:stdio -no-reboot
+
+> **Note:** `-no-reboot` will terminate QEMU if the guest reboots (e.g., after wizard completion). Simply run the command again to boot the new slot. To exit QEMU manually, press `Ctrl+A` then `X`.
 
 On serial console, log in as `root` with `wraithos-admin-change-me`
 (documented, intentional, rotate it) and follow the wizard at
