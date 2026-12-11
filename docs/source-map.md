@@ -1,6 +1,6 @@
 # Complete source map
 
-All **files tracked at baseline `v0.53.1-update-hook`**, indexed individually. Links below point at that immutable baseline for stability; current development continues on `main`. Documentation added after that baseline is listed separately.
+Baseline: `v0.53.1-update-hook`. Current `main`: `v0.53.6`. Paths below point at `main` so a fresh clone resolves them; the post-v0.53.1 additions section at the bottom lists files added after the baseline. Documentation tracks `main`, not the tag.
 
 Source, configuration and scripts were inspected for behavior. Lockfiles, minified vendor code and executables were identified as generated/artifact files rather than misrepresented as newly authored source. Credential contents are not reproduced.
 
@@ -100,97 +100,82 @@ Source, configuration and scripts were inspected for behavior. Lockfiles, minifi
 
 | File | Purpose / caution |
 |---|---|
-| [wraithos/br2-ext/Config.in](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/br2-ext/Config.in) | Empty Buildroot external-package menu placeholder. |
-| [wraithos/br2-ext/board/wraithos/genimage.cfg](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/br2-ext/board/wraithos/genimage.cfg) | BIOS/DOS: 64 MiB boot, two 128 MiB roots, 256 MiB ext4 data. |
-| [wraithos/br2-ext/board/wraithos/grub.cfg](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/br2-ext/board/wraithos/grub.cfg) | BIOS boot_b marker selection; absence selects A. |
-| [wraithos/br2-ext/board/wraithos/kernel.fragment](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/br2-ext/board/wraithos/kernel.fragment) | BPF/cgroups/watchdog/SquashFS fragment; ARM adds EFI/boot-contract/DM-CRYPT options. |
-| [wraithos/br2-ext/board/wraithos/post-image.sh](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/br2-ext/board/wraithos/post-image.sh) | BIOS GRUB/genimage assembly reference with historical fallback paths. |
-| [wraithos/br2-ext/board/wraithos/post-image.sh.bak](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/br2-ext/board/wraithos/post-image.sh.bak) | Legacy BIOS image-script backup; not the active ARM update path. |
-| [wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/fstab](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/fstab) | Mount declarations; critical mounts also occur in inittab/init scripts. |
-| [wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/hostname](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/hostname) | Default hostname wraithos. |
-| [wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/init.d/S01hostname](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/init.d/S01hostname) | Sets hostname from /etc/hostname. |
-| [wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/init.d/S30data](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/init.d/S30data) | Mounts persistent paths; ARM handles LUKS and unmounted fallback. |
-| [wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/init.d/S41network-optional](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/init.d/S41network-optional) | Best-effort en* DHCP; does not apply wizard static network TOML. |
-| [wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/init.d/S99wraith-init](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/init.d/S99wraith-init) | Starts/stops host; ARM avoids duplicate process. |
-| [wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/inittab](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/inittab) | BusyBox sysinit/tmpfs/console setup; ARM adds watchdog. |
-| [wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/issue](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/issue) | Pre-login console identity banner. |
-| [wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/motd](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/motd) | Post-login operational hints; ARM references boot contract/watchdog. |
-| [wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/network/interfaces](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/network/interfaces) | Loopback declaration; external interfaces handled elsewhere. |
-| [wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/os-release](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/os-release) | WraithOS identity metadata. |
-| [wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/passwd](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/passwd) | Root account entry using /bin/bash; password material separate. |
-| [wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/profile](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/profile) | Shell environment; ARM restricts history/core dumps and PATH. |
-| [wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/rauc/system.conf](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/rauc/system.conf) | Historical RAUC config; active updater is custom, not proof RAUC is installed. |
-| [wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/shells](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/shells) | Lists /bin/sh and /bin/bash. |
-| [wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/sysctl.conf](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/sysctl.conf) | Kernel printk verbosity setting. |
-| [wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/systemd/system/multi-user.target.wants/orchestrator.service](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/systemd/system/multi-user.target.wants/orchestrator.service) | Absolute target-root systemd symlink; appears broken outside that root. |
-| [wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/wraith.default/orchestrator.toml](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/wraith.default/orchestrator.toml) | First-boot config seed copied into persistent storage if absent. |
-| [wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/wraith/orchestrator.toml](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/br2-ext/board/wraithos/rootfs_overlay/etc/wraith/orchestrator.toml) | Overlay runtime config; persistent bind can override it. ARM absolute vs x86 relative paths. |
-| [wraithos/br2-ext/board/wraithos/rootfs_overlay/root/.bash_profile](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/br2-ext/board/wraithos/rootfs_overlay/root/.bash_profile) | Root login-shell loading/identity setup. |
-| [wraithos/br2-ext/board/wraithos/rootfs_overlay/root/.bashrc](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/br2-ext/board/wraithos/rootfs_overlay/root/.bashrc) | Interactive prompt/aliases; ARM adds slot identity and shell restrictions. |
-| [wraithos/br2-ext/board/wraithos/rootfs_overlay/usr/bin/wraith-help](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/br2-ext/board/wraithos/rootfs_overlay/usr/bin/wraith-help) | Architecture-specific console command reference. |
-| [wraithos/br2-ext/board/wraithos/rootfs_overlay/usr/bin/wraith-update](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/br2-ext/board/wraithos/rootfs_overlay/usr/bin/wraith-update) | Writes inactive root; ARM arms trial, x86 toggles markers. No image signature check. |
-| [wraithos/br2-ext/board/wraithos/rootfs_overlay/usr/lib/systemd/system/orchestrator.service](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/br2-ext/board/wraithos/rootfs_overlay/usr/lib/systemd/system/orchestrator.service) | Target systemd unit for /sbin/wraith-init; ARM selects BusyBox instead. |
-| [wraithos/br2-ext/external.desc](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/br2-ext/external.desc) | External-tree identity: WRAITHOS. |
-| [wraithos/br2-ext/external.mk](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/br2-ext/external.mk) | Empty Buildroot external make hook. |
+| [deploy/wraithos/Config.in](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/Config.in) | Empty Buildroot external-package menu placeholder. |
+| [deploy/wraithos/x86_64/genimage.cfg](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/x86_64/genimage.cfg) | BIOS/DOS: 64 MiB boot, two 128 MiB roots, 256 MiB ext4 data. |
+| [deploy/wraithos/x86_64/grub.cfg](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/x86_64/grub.cfg) | BIOS boot_b marker selection; absence selects A. |
+| [deploy/wraithos/x86_64/kernel.fragment](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/x86_64/kernel.fragment) | BPF/cgroups/watchdog/SquashFS fragment; ARM adds EFI/boot-contract/DM-CRYPT options. |
+| [deploy/wraithos/x86_64/post-image.sh](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/x86_64/post-image.sh) | BIOS GRUB/genimage assembly reference with historical fallback paths. |
+| [deploy/wraithos/x86_64/rootfs_overlay/etc/fstab](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/x86_64/rootfs_overlay/etc/fstab) | Mount declarations; critical mounts also occur in inittab/init scripts. |
+| [deploy/wraithos/x86_64/rootfs_overlay/etc/hostname](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/x86_64/rootfs_overlay/etc/hostname) | Default hostname wraithos. |
+| [deploy/wraithos/x86_64/rootfs_overlay/etc/init.d/S01hostname](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/x86_64/rootfs_overlay/etc/init.d/S01hostname) | Sets hostname from /etc/hostname. |
+| [deploy/wraithos/x86_64/rootfs_overlay/etc/init.d/S30data](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/x86_64/rootfs_overlay/etc/init.d/S30data) | Mounts persistent paths; ARM handles LUKS and unmounted fallback. |
+| [deploy/wraithos/x86_64/rootfs_overlay/etc/init.d/S41network-optional](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/x86_64/rootfs_overlay/etc/init.d/S41network-optional) | Best-effort en* DHCP; does not apply wizard static network TOML. |
+| [deploy/wraithos/x86_64/rootfs_overlay/etc/init.d/S99wraith-init](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/x86_64/rootfs_overlay/etc/init.d/S99wraith-init) | Starts/stops host; ARM avoids duplicate process. |
+| [deploy/wraithos/x86_64/rootfs_overlay/etc/inittab](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/x86_64/rootfs_overlay/etc/inittab) | BusyBox sysinit/tmpfs/console setup; ARM adds watchdog. |
+| [deploy/wraithos/x86_64/rootfs_overlay/etc/issue](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/x86_64/rootfs_overlay/etc/issue) | Pre-login console identity banner. |
+| [deploy/wraithos/x86_64/rootfs_overlay/etc/motd](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/x86_64/rootfs_overlay/etc/motd) | Post-login operational hints; ARM references boot contract/watchdog. |
+| [deploy/wraithos/x86_64/rootfs_overlay/etc/network/interfaces](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/x86_64/rootfs_overlay/etc/network/interfaces) | Loopback declaration; external interfaces handled elsewhere. |
+| [deploy/wraithos/x86_64/rootfs_overlay/etc/os-release](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/x86_64/rootfs_overlay/etc/os-release) | WraithOS identity metadata. |
+| [deploy/wraithos/x86_64/rootfs_overlay/etc/passwd](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/x86_64/rootfs_overlay/etc/passwd) | Root account entry using /bin/bash; password material separate. |
+| [deploy/wraithos/x86_64/rootfs_overlay/etc/profile](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/x86_64/rootfs_overlay/etc/profile) | Shell environment; ARM restricts history/core dumps and PATH. |
+| [deploy/wraithos/x86_64/rootfs_overlay/etc/rauc/system.conf](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/x86_64/rootfs_overlay/etc/rauc/system.conf) | Historical RAUC config; active updater is custom, not proof RAUC is installed. |
+| [deploy/wraithos/x86_64/rootfs_overlay/etc/shells](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/x86_64/rootfs_overlay/etc/shells) | Lists /bin/sh and /bin/bash. |
+| [deploy/wraithos/x86_64/rootfs_overlay/etc/sysctl.conf](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/x86_64/rootfs_overlay/etc/sysctl.conf) | Kernel printk verbosity setting. |
+| [deploy/wraithos/x86_64/rootfs_overlay/etc/systemd/system/multi-user.target.wants/orchestrator.service](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/x86_64/rootfs_overlay/etc/systemd/system/multi-user.target.wants/orchestrator.service) | Absolute-path symlink (`-> /usr/lib/systemd/system/orchestrator.service`) that resolves only inside the guest rootfs, not on the host. Dead artifact — WraithOS runs BusyBox init, no systemd binary in the image. |
+| [deploy/wraithos/x86_64/rootfs_overlay/etc/wraith.default/orchestrator.toml](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/x86_64/rootfs_overlay/etc/wraith.default/orchestrator.toml) | First-boot config seed copied into persistent storage if absent. |
+| [deploy/wraithos/x86_64/rootfs_overlay/root/.bash_profile](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/x86_64/rootfs_overlay/root/.bash_profile) | Root login-shell loading/identity setup. |
+| [deploy/wraithos/x86_64/rootfs_overlay/root/.bashrc](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/x86_64/rootfs_overlay/root/.bashrc) | Interactive prompt/aliases; ARM adds slot identity and shell restrictions. |
+| [deploy/wraithos/x86_64/rootfs_overlay/usr/bin/wraith-help](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/x86_64/rootfs_overlay/usr/bin/wraith-help) | Architecture-specific console command reference. |
+| [deploy/wraithos/x86_64/rootfs_overlay/usr/bin/wraith-update](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/x86_64/rootfs_overlay/usr/bin/wraith-update) | Writes inactive root; ARM arms trial, x86 toggles markers. No image signature check. |
+| [deploy/wraithos/x86_64/rootfs_overlay/usr/lib/systemd/system/orchestrator.service](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/x86_64/rootfs_overlay/usr/lib/systemd/system/orchestrator.service) | Target systemd unit for /sbin/wraith-init; ARM selects BusyBox instead. |
+| [deploy/wraithos/external.desc](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/external.desc) | External-tree identity: WRAITHOS. |
+| [deploy/wraithos/external.mk](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/external.mk) | Empty Buildroot external make hook. |
 
 ## WraithOS ARM source tree
 
 | File | Purpose / caution |
 |---|---|
-| [wraithos/aarch64-br2-ext/Config.in](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/Config.in) | Empty Buildroot external-package menu placeholder. |
-| [wraithos/aarch64-br2-ext/board/wraithos/etc/issue](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/etc/issue) | Pre-login console identity banner. |
-| [wraithos/aarch64-br2-ext/board/wraithos/etc/motd](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/etc/motd) | Post-login operational hints; ARM references boot contract/watchdog. |
-| [wraithos/aarch64-br2-ext/board/wraithos/etc/shadow](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/etc/shadow) | Tracked build-time credential material outside overlay; contents not reproduced. Review/rotate before distribution. |
-| [wraithos/aarch64-br2-ext/board/wraithos/genimage-arm.cfg](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/genimage-arm.cfg) | ARM GPT: 200 MiB ESP, two 64 MiB roots, 128 MiB unformatted data region. |
-| [wraithos/aarch64-br2-ext/board/wraithos/genimage.cfg](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/genimage.cfg) | BIOS/DOS: 64 MiB boot, two 128 MiB roots, 256 MiB ext4 data. |
-| [wraithos/aarch64-br2-ext/board/wraithos/grub-arm.cfg](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/grub-arm.cfg) | ARM trial/tries/good/lkg selection and separate ESP kernels. |
-| [wraithos/aarch64-br2-ext/board/wraithos/grub.cfg](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/grub.cfg) | BIOS boot_b marker selection; absence selects A. |
-| [wraithos/aarch64-br2-ext/board/wraithos/kernel.fragment](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/kernel.fragment) | BPF/cgroups/watchdog/SquashFS fragment; ARM adds EFI/boot-contract/DM-CRYPT options. |
-| [wraithos/aarch64-br2-ext/board/wraithos/post-build-arm.sh](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/post-build-arm.sh) | Prunes selected docs/tools/libraries while retaining cryptsetup dependencies. |
-| [wraithos/aarch64-br2-ext/board/wraithos/post-image-arm.sh](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/post-image-arm.sh) | Builds ARM ESP/GRUB EFI/env and GPT disk; generated env format needs target validation. |
-| [wraithos/aarch64-br2-ext/board/wraithos/post-image.sh](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/post-image.sh) | BIOS GRUB/genimage assembly reference with historical fallback paths. |
-| [wraithos/aarch64-br2-ext/board/wraithos/post-image.sh.bak](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/post-image.sh.bak) | Legacy BIOS image-script backup; not the active ARM update path. |
-| [wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/fstab](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/fstab) | Mount declarations; critical mounts also occur in inittab/init scripts. |
-| [wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/hostname](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/hostname) | Default hostname wraithos. |
-| [wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/init.d/S01hostname](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/init.d/S01hostname) | Sets hostname from /etc/hostname. |
-| [wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/init.d/S05bootstate](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/init.d/S05bootstate) | ARM publishes active/other slot and boot state under /run/wraith. |
-| [wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/init.d/S30data](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/init.d/S30data) | Mounts persistent paths; ARM handles LUKS and unmounted fallback. |
-| [wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/init.d/S41network-optional](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/init.d/S41network-optional) | Best-effort en* DHCP; does not apply wizard static network TOML. |
-| [wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/init.d/S99wraith-init](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/init.d/S99wraith-init) | Starts/stops host; ARM avoids duplicate process. |
-| [wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/inittab](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/inittab) | BusyBox sysinit/tmpfs/console setup; ARM adds watchdog. |
-| [wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/inputrc](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/inputrc) | ARM readline paste/bell/color settings. |
-| [wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/issue](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/issue) | Pre-login console identity banner. |
-| [wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/motd](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/motd) | Post-login operational hints; ARM references boot contract/watchdog. |
-| [wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/network/interfaces](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/network/interfaces) | Loopback declaration; external interfaces handled elsewhere. |
-| [wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/os-release](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/os-release) | WraithOS identity metadata. |
-| [wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/passwd](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/passwd) | Root account entry using /bin/bash; password material separate. |
-| [wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/profile](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/profile) | Shell environment; ARM restricts history/core dumps and PATH. |
-| [wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/rauc/system.conf](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/rauc/system.conf) | Historical RAUC config; active updater is custom, not proof RAUC is installed. |
-| [wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/securetty](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/securetty) | Console restriction list; x86 empty, ARM ttyAMA0/console. |
-| [wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/shells](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/shells) | Lists /bin/sh and /bin/bash. |
-| [wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/sysctl.conf](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/sysctl.conf) | Kernel printk verbosity setting. |
-| [wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/systemd/system/multi-user.target.wants/orchestrator.service](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/systemd/system/multi-user.target.wants/orchestrator.service) | Absolute target-root systemd symlink; appears broken outside that root. |
-| [wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/wraith.default/orchestrator.toml](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/wraith.default/orchestrator.toml) | First-boot config seed copied into persistent storage if absent. |
-| [wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/wraith/orchestrator.toml](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/etc/wraith/orchestrator.toml) | Overlay runtime config; persistent bind can override it. ARM absolute vs x86 relative paths. |
-| [wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/root/.bash_profile](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/root/.bash_profile) | Root login-shell loading/identity setup. |
-| [wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/root/.bashrc](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/root/.bashrc) | Interactive prompt/aliases; ARM adds slot identity and shell restrictions. |
-| [wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/sbin/wraith-init](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/sbin/wraith-init) | Prebuilt AArch64 ELF, 19,796,464 bytes; no INTERP observed. Source edits do not regenerate it. |
-| [wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/sbin/wraith-watchdog](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/sbin/wraith-watchdog) | ARM five-second pet, 180-second grace and proof/commit/demotion worker. |
-| [wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/usr/bin/wraith-bootcheck](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/usr/bin/wraith-bootcheck) | ARM slot/process/health/env/mount/data-write proof. |
-| [wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/usr/bin/wraith-bootenv](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/usr/bin/wraith-bootenv) | GRUB state read/commit/trial/demote helper; overwrite plus sync, not proven power-loss atomic. |
-| [wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/usr/bin/wraith-help](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/usr/bin/wraith-help) | Architecture-specific console command reference. |
-| [wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/usr/bin/wraith-update](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/usr/bin/wraith-update) | Writes inactive root; ARM arms trial, x86 toggles markers. No image signature check. |
-| [wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/usr/lib/systemd/system/orchestrator.service](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/usr/lib/systemd/system/orchestrator.service) | Target systemd unit for /sbin/wraith-init; ARM selects BusyBox instead. |
-| [wraithos/aarch64-br2-ext/external.desc](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/external.desc) | External-tree identity: WRAITHOS. |
-| [wraithos/aarch64-br2-ext/external.mk](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/aarch64-br2-ext/external.mk) | Empty Buildroot external make hook. |
+| [deploy/wraithos/Config.in](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/Config.in) | Empty Buildroot external-package menu placeholder. |
+| [deploy/wraithos/aarch64/genimage-arm.cfg](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/aarch64/genimage-arm.cfg) | ARM GPT: 200 MiB ESP, two 64 MiB roots, 128 MiB unformatted data region. |
+| [deploy/wraithos/aarch64/grub-arm.cfg](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/aarch64/grub-arm.cfg) | ARM trial/tries/good/lkg selection and separate ESP kernels. |
+| [deploy/wraithos/aarch64/kernel.fragment](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/aarch64/kernel.fragment) | BPF/cgroups/watchdog/SquashFS fragment; ARM adds EFI/boot-contract/DM-CRYPT options. |
+| [deploy/wraithos/aarch64/post-build-arm.sh](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/aarch64/post-build-arm.sh) | Prunes selected docs/tools/libraries while retaining cryptsetup dependencies. |
+| [deploy/wraithos/aarch64/post-image-arm.sh](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/aarch64/post-image-arm.sh) | Builds ARM ESP/GRUB EFI/env and GPT disk; generated env format needs target validation. |
+| [deploy/wraithos/aarch64/rootfs_overlay/etc/fstab](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/aarch64/rootfs_overlay/etc/fstab) | Mount declarations; critical mounts also occur in inittab/init scripts. |
+| [deploy/wraithos/aarch64/rootfs_overlay/etc/hostname](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/aarch64/rootfs_overlay/etc/hostname) | Default hostname wraithos. |
+| [deploy/wraithos/aarch64/rootfs_overlay/etc/init.d/S01hostname](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/aarch64/rootfs_overlay/etc/init.d/S01hostname) | Sets hostname from /etc/hostname. |
+| [deploy/wraithos/aarch64/rootfs_overlay/etc/init.d/S05bootstate](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/aarch64/rootfs_overlay/etc/init.d/S05bootstate) | ARM publishes active/other slot and boot state under /run/wraith. |
+| [deploy/wraithos/aarch64/rootfs_overlay/etc/init.d/S30data](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/aarch64/rootfs_overlay/etc/init.d/S30data) | Mounts persistent paths; ARM handles LUKS and unmounted fallback. |
+| [deploy/wraithos/aarch64/rootfs_overlay/etc/init.d/S41network-optional](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/aarch64/rootfs_overlay/etc/init.d/S41network-optional) | Best-effort en* DHCP; does not apply wizard static network TOML. |
+| [deploy/wraithos/aarch64/rootfs_overlay/etc/init.d/S99wraith-init](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/aarch64/rootfs_overlay/etc/init.d/S99wraith-init) | Starts/stops host; ARM avoids duplicate process. |
+| [deploy/wraithos/aarch64/rootfs_overlay/etc/inittab](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/aarch64/rootfs_overlay/etc/inittab) | BusyBox sysinit/tmpfs/console setup; ARM adds watchdog. |
+| [deploy/wraithos/aarch64/rootfs_overlay/etc/inputrc](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/aarch64/rootfs_overlay/etc/inputrc) | ARM readline paste/bell/color settings. |
+| [deploy/wraithos/aarch64/rootfs_overlay/etc/issue](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/aarch64/rootfs_overlay/etc/issue) | Pre-login console identity banner. |
+| [deploy/wraithos/aarch64/rootfs_overlay/etc/motd](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/aarch64/rootfs_overlay/etc/motd) | Post-login operational hints; ARM references boot contract/watchdog. |
+| [deploy/wraithos/aarch64/rootfs_overlay/etc/network/interfaces](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/aarch64/rootfs_overlay/etc/network/interfaces) | Loopback declaration; external interfaces handled elsewhere. |
+| [deploy/wraithos/aarch64/rootfs_overlay/etc/os-release](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/aarch64/rootfs_overlay/etc/os-release) | WraithOS identity metadata. |
+| [deploy/wraithos/aarch64/rootfs_overlay/etc/passwd](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/aarch64/rootfs_overlay/etc/passwd) | Root account entry using /bin/bash; password material separate. |
+| [deploy/wraithos/aarch64/rootfs_overlay/etc/profile](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/aarch64/rootfs_overlay/etc/profile) | Shell environment; ARM restricts history/core dumps and PATH. |
+| [deploy/wraithos/aarch64/rootfs_overlay/etc/rauc/system.conf](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/aarch64/rootfs_overlay/etc/rauc/system.conf) | Historical RAUC config; active updater is custom, not proof RAUC is installed. |
+| [deploy/wraithos/aarch64/rootfs_overlay/etc/securetty](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/aarch64/rootfs_overlay/etc/securetty) | Console restriction list; x86 empty, ARM ttyAMA0/console. |
+| [deploy/wraithos/aarch64/rootfs_overlay/etc/shells](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/aarch64/rootfs_overlay/etc/shells) | Lists /bin/sh and /bin/bash. |
+| [deploy/wraithos/aarch64/rootfs_overlay/etc/sysctl.conf](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/aarch64/rootfs_overlay/etc/sysctl.conf) | Kernel printk verbosity setting. |
+| [deploy/wraithos/aarch64/rootfs_overlay/etc/systemd/system/multi-user.target.wants/orchestrator.service](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/aarch64/rootfs_overlay/etc/systemd/system/multi-user.target.wants/orchestrator.service) | Absolute-path symlink (`-> /usr/lib/systemd/system/orchestrator.service`) that resolves only inside the guest rootfs, not on the host. Dead artifact — WraithOS runs BusyBox init, no systemd binary in the image. |
+| [deploy/wraithos/aarch64/rootfs_overlay/etc/wraith.default/orchestrator.toml](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/aarch64/rootfs_overlay/etc/wraith.default/orchestrator.toml) | First-boot config seed copied into persistent storage if absent. |
+| [deploy/wraithos/aarch64/rootfs_overlay/root/.bash_profile](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/aarch64/rootfs_overlay/root/.bash_profile) | Root login-shell loading/identity setup. |
+| [deploy/wraithos/aarch64/rootfs_overlay/root/.bashrc](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/aarch64/rootfs_overlay/root/.bashrc) | Interactive prompt/aliases; ARM adds slot identity and shell restrictions. |
+| [deploy/wraithos/aarch64/rootfs_overlay/sbin/wraith-watchdog](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/aarch64/rootfs_overlay/sbin/wraith-watchdog) | ARM five-second pet, 180-second grace and proof/commit/demotion worker. |
+| [deploy/wraithos/aarch64/rootfs_overlay/usr/bin/wraith-bootcheck](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/aarch64/rootfs_overlay/usr/bin/wraith-bootcheck) | ARM slot/process/health/env/mount/data-write proof. |
+| [deploy/wraithos/aarch64/rootfs_overlay/usr/bin/wraith-bootenv](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/aarch64/rootfs_overlay/usr/bin/wraith-bootenv) | GRUB state read/commit/trial/demote helper; overwrite plus sync, not proven power-loss atomic. |
+| [deploy/wraithos/aarch64/rootfs_overlay/usr/bin/wraith-help](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/aarch64/rootfs_overlay/usr/bin/wraith-help) | Architecture-specific console command reference. |
+| [deploy/wraithos/aarch64/rootfs_overlay/usr/bin/wraith-update](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/aarch64/rootfs_overlay/usr/bin/wraith-update) | Writes inactive root; ARM arms trial, x86 toggles markers. No image signature check. |
+| [deploy/wraithos/aarch64/rootfs_overlay/usr/lib/systemd/system/orchestrator.service](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/aarch64/rootfs_overlay/usr/lib/systemd/system/orchestrator.service) | Target systemd unit for /sbin/wraith-init; ARM selects BusyBox instead. |
+| [deploy/wraithos/external.desc](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/external.desc) | External-tree identity: WRAITHOS. |
+| [deploy/wraithos/external.mk](https://github.com/kurohigee07/WraithOS/blob/main/deploy/wraithos/external.mk) | Empty Buildroot external make hook. |
 
 ## Buildroot configurations
 
-| File | Purpose / caution |
-|---|---|
-| [wraithos/buildroot-configs/wraithos_aarch64_defconfig](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/buildroot-configs/wraithos_aarch64_defconfig) | ARM Cortex-A72/musl/BusyBox/GRUB EFI config with post scripts, cryptsetup and hardcoded paths. |
-| [wraithos/buildroot-configs/wraithos_x86_64_defconfig](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/buildroot-configs/wraithos_x86_64_defconfig) | x86 musl/kernel 6.6 config; systemd/BusyBox and post-image wiring mismatches. |
-| [wraithos/buildroot-configs/wraithos_x86_64_final.config](https://github.com/kurohigee07/WraithOS/blob/main/wraithos/buildroot-configs/wraithos_x86_64_final.config) | Only one mirror setting despite filename; not a complete final config. |
+The two defconfigs live at `deploy/wraithos/wraithos_x86_64_defconfig` and `deploy/wraithos/wraithos_aarch64_defconfig` (see the top-level entry-points table). They reference `$(BR2_EXTERNAL_WRAITHOS_PATH)/board/wraithos/...` so a fresh clone builds without path edits.
 
 ## Termux and OS notes
 
@@ -212,6 +197,73 @@ Source, configuration and scripts were inspected for behavior. Lockfiles, minifi
 | `docs/benchmark-data.json` | Structured supplied evidence and provenance. |
 | `docs/examples/empty-plugin/` | Complete offline guest and copied WIT contract. |
 
+
+## Post-v0.53.1 additions
+
+Files added after the `v0.53.1-update-hook` baseline. Paths reflect current `main`.
+
+### Governance and legal
+
+| File | Purpose |
+|---|---|
+| `LICENSE` | AGPL-3.0 full text (dual commercial license removed). |
+| `REUSE.toml` | SPDX annotations for the tree. |
+| `AI-DISCLOSURE.md` | Prose and code AI-assistance disclosure (NLnet GenAI Policy 2.0). |
+| `GOVERNANCE.md` | Maintainer model, bus-factor disclosure, no-CLA inbound = outbound. |
+| `CONTRIBUTING.md` | Build/test/AI-policy rules and DCO sign-off. |
+| `ROADMAP.md` | Version-by-version plan through v1.0. |
+| `CHANGELOG.md` | Per-release notes. |
+| `Makefile` | `make build-x86` / `build-arm` / `defconfig-*` / `clean-*` wrapper. |
+
+### External tree wrapper (Buildroot BR2_EXTERNAL)
+
+| File | Purpose |
+|---|---|
+| `deploy/wraithos/external.desc` | `name: WRAITHOS` — makes `BR2_EXTERNAL_WRAITHOS_PATH` available. |
+| `deploy/wraithos/external.mk` | Empty (no out-of-tree packages). |
+| `deploy/wraithos/Config.in` | Empty (no menu entries). |
+
+### x86_64 post-build and new init scripts
+
+| File | Purpose |
+|---|---|
+| `deploy/wraithos/x86_64/post-build.sh` | Root password hash override via `WRAITH_ROOT_PASSWORD_HASH`. |
+| `deploy/wraithos/x86_64/rootfs_overlay/etc/init.d/S00sysctl` | Applies `/etc/sysctl.conf` early. |
+| `deploy/wraithos/x86_64/rootfs_overlay/etc/profile.d/limits.sh` | `ulimit -u/-n` for the login shell. |
+| `deploy/wraithos/x86_64/rootfs_overlay/usr/local/bin/rauc` | Wrapper that injects `--override-boot-slot` from `/proc/cmdline`. |
+
+### aarch64 post-build and new init scripts
+
+| File | Purpose |
+|---|---|
+| `deploy/wraithos/aarch64/post-build-arm.sh` | Prunes docs/locale/CLI; swapped RAUC wrapper (idempotent). |
+| `deploy/wraithos/aarch64/rootfs_overlay/etc/init.d/S00sysctl` | Applies `/etc/sysctl.conf` early. |
+| `deploy/wraithos/aarch64/rootfs_overlay/etc/profile.d/limits.sh` | `ulimit -u/-n` for the login shell. |
+| `deploy/wraithos/aarch64/rootfs_overlay/usr/local/bin/rauc` | Same wrapper as x86. |
+
+### Adversarial demo guest
+
+| File | Purpose |
+|---|---|
+| `evil-plugin/Cargo.toml` | Workspace member, `cdylib`, `wit-bindgen 0.37`. |
+| `evil-plugin/src/lib.rs` | Calls each host capability with a target no manifest grants, reports the denial. Ships with `capabilities.json == []` (deny all). |
+| `modules/default/evil.wasm` | Built artifact of the above; tracked for demo reproducibility. |
+| `modules/default/evil.wasm.capabilities.json` | `[]` — deny-all by default. |
+| `modules/default/evil.wasm.quota.json` | 32 MiB / 1 concurrent / 5 req/s. |
+| `modules/default/sample.wasm.capabilities.json` | Minimal manifest for the reference sample guest. |
+
+See `docs/plugins.md` → "Adversarial demo: capability isolation".
+
+### Runtime behavior changes in post-v0.53.1
+
+| Change | Where |
+|---|---|
+| `is_subset_of` now checks `http_post_hosts` (was POST ceiling bypass) | `orchestrator/src/capabilities.rs` |
+| `tcp-connect` requires `allowed_hosts` (default-deny on empty) | `orchestrator/src/capabilities.rs`, `shared-types/src/lib.rs` |
+| Wizard writes `/etc/shadow` via `mkpasswd -m sha512 -s` + `S30data` bind mount | `orchestrator/src/wizard.rs`, `deploy/wraithos/{arch}/rootfs_overlay/etc/init.d/S30data` |
+| Config paths absolute (`/var/lib/orchestrator/...`, `/modules`) | `deploy/wraithos/{arch}/rootfs_overlay/etc/wraith.default/orchestrator.toml` |
+| `post-image.sh` GRUB core dir: in-tree first, neutral fallback | `deploy/wraithos/{arch}/post-image*.sh` |
+
 ## Baseline artifact identity
 
 ```text
@@ -219,7 +271,7 @@ modules/default/sample.wasm
   bytes: 54639
   sha256: 21d8a86762c639f66ddfeea88c97627fc8a92ad7df8fdf10333ba29ca5a1073a
 
-wraithos/aarch64-br2-ext/board/wraithos/rootfs_overlay/sbin/wraith-init
+deploy/wraithos/aarch64/rootfs_overlay/sbin/wraith-init
   bytes: 19796464
   format: ELF64 AArch64 EXEC; no INTERP segment observed
   sha256: 93b68d9e2e4d4536185fcf6298f9b5a31b8b9c0216a6d9c8785208e738c9f1bb
