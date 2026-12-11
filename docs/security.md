@@ -90,7 +90,7 @@ The global `[[capabilities]]` list is a fallback. An uploader can provide `X-Mod
 
 Anyone allowed to upload effectively participates in granting host permissions. Keep upload access operator-only until a separate policy-authorization layer exists.
 
-An empty capability sidecar/manifest falls back to global permissions on reload. `[]` is not a durable deny-all. A network-free guest plus controlled deployment is safer than relying on an empty manifest for isolation.
+An empty capability sidecar/manifest falls back to global permissions on reload. `[]` is not a durable deny-all by itself. One nuance since v0.53.6: a runtime `tcp-connect` capability with an empty `allowed_hosts` now rejects every connection, so inheriting a global capability with no explicit hosts is not the same as inheriting broad access. The general rule stands — a network-free guest plus controlled deployment is safer than relying on an empty manifest for isolation.
 
 ### HTTP-specific risks
 
@@ -100,7 +100,23 @@ Use network egress controls for SSRF defense. Treat `allowed_hosts=["*"]` as bro
 
 ### TCP-specific risks
 
-Only ports are configurable through the current capability type. There is no destination-host allowlist in that public schema. Socket ownership uses module ID rather than tenant-qualified identity, and handles can outlive a Store unless closed. Same-ID modules across tenants are not strongly separated at this registry layer.
+`tcp-connect` takes both `allowed_ports` and `allowed_hosts` as of
+v0.53.6. Hosts are **default-deny**: an empty `allowed_hosts` rejects
+every connection even when the port matches, closing the previous gap
+where a module with only ports set could reach arbitrary hosts
+(`169.254.169.254` metadata, RFC1918 ranges, arbitrary external IPs).
+
+What the check still does not cover:
+
+- It is hostname-based, not IP-based. DNS rebinding to a disallowed
+  IP behind an allowed name is not blocked.
+- Raw TCP has no redirect layer, so redirect-based bypasses do not
+  apply; but hostname-only checks inherit the usual DNS resolution
+  caveats.
+- Socket ownership uses module ID rather than tenant-qualified
+  identity, and handles can outlive a Store unless closed.
+- Same-ID modules across tenants are not strongly separated at this
+  registry layer.
 
 ### Unused capability surfaces
 

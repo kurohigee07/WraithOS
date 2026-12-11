@@ -136,6 +136,16 @@ Releases before `v0.24.0` are not itemized here; see commit history.
 
 ### Fixed
 
+- **post-image: portable GRUB core dir fallback.** The GRUB core
+  directory was hardcoded to one host layout with no fallback; a
+  fresh clone or a host with a differently-named grub2 build tree
+  failed at `post-image.sh`. Both arches now try the in-tree build
+  path first, then a neutral fallback, and emit a clear hint instead
+  of failing on a missing path. Also fixed a pair of unterminated
+  quotes in `GRUB_CORE_DIR` / `EFI_GRUB_CORE` that caused a parse
+  error before the fallback could run. Commits `0678223` and
+  `b9cfd3b`.
+
 - **P0: orchestrator crash-loop from relative config paths.** Commit
   `06cff5b` ("trim verbose config comments") changed `db_path` to
   `"orchestrator.db"` and `modules_dir` to `"./modules"`. Init-spawned
