@@ -147,7 +147,7 @@ After `execute_impl` completes, the host:
 
 The execution timer starts immediately before `execute_impl` and stops before the audit insert and execution-histogram recording. It includes payload serialization and result parsing. It excludes lookup, rate/concurrency acquisition, global-pool waiting, HTTP parsing, and audit writes.
 
-The audit insert ignores its own `Result`: a database write failure does not currently turn a successful guest execution into an HTTP failure. Plan independent database monitoring and backup verification.
+The execute path awaits `audit_tx.send()` on the bounded channel and logs a `warn!` on failure (only when the writer task has exited — the row is lost). The writer task itself logs `warn!` on a failed DB INSERT. In neither case does an audit failure turn a successful guest execution into an HTTP failure; the row is lost silently from the HTTP perspective. Plan independent database monitoring and backup verification.
 
 ## WIT host bridges
 
@@ -208,7 +208,7 @@ modules/<tenant>/<id>.wasm.capabilities.json
 
 On startup, directories become tenant names and filename stems become module IDs. Invalid components or signatures are skipped. Missing/invalid sidecars fall back to defaults. An empty capability manifest uses global capabilities at runtime; this means an explicitly empty upload manifest is not a durable deny-all policy.
 
-Hot replacement swaps the registry `Arc`. An execution already holding the previous module finishes against that old object. Delete removes the registry entry and attempts to remove Wasm/quota files, but does not currently remove the capabilities sidecar or signature sibling.
+Hot replacement swaps the registry `Arc`. An execution already holding the previous module finishes against that old object. Delete removes the registry entry and attempts to remove all four on-disk artifacts: Wasm, quota sidecar, signature sibling, and capabilities sidecar. Per-file removal errors are logged at warn and do not roll back the registry change.
 
 ## Build pipeline
 

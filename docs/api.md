@@ -134,7 +134,7 @@ Headers:
 | `X-Module-Signature` | When trusted keys are configured | Hex-encoded 64-byte Ed25519 signature over exact uploaded bytes |
 | `Authorization` | Depends on auth/tenant config | Bearer token |
 
-An existing ID returns 409; use PUT. Exceeding a tenant's module count returns **507 Insufficient Storage** with `current` and `max`. Upload writes Wasm/quota/capability files, but **does not persist the signature header**. Restart with trusted keys may therefore skip an uploaded module. Build uploads have additional signature/capability gaps; see [Security](security.md).
+An existing ID returns 409; use PUT. Exceeding a tenant's module count returns **507 Insufficient Storage** with `current` and `max`. Upload and replace persist the Wasm, quota, capability, and signature sidecars when the corresponding inputs are present (`X-Module-Signature` for the sig). Under `trusted_signer_keys`, an upload without a signature is skipped on restart with a `skip: missing signature` log line. Build uploads have additional signature/capability gaps; see [Security](security.md).
 
 ## Replace or create with PUT
 

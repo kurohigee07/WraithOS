@@ -15,7 +15,7 @@ Do not infer the appliance's effective config from the root file. Mounts and wor
 | Field | Rust default | Meaning / important behavior |
 |---|---|---|
 | `db_path` | `orchestrator.db` | SQLite file; created if missing; WAL enabled; parent directory must exist. |
-| `data_dir` | `./data` | Wizard marker/config storage. It does not automatically relocate the DB or modules. |
+| `data_dir` | `/var/lib/orchestrator` | Wizard marker/config storage. Absolute path — a relative default would resolve against CWD (`/` for init-spawned processes) on the read-only squashfs root. S30data bind-replaces `/var/lib/orchestrator` from `/data/orchestrator` once LUKS is up. Does not automatically relocate the DB or modules. |
 | `modules_dir` | `./modules` | Tenant subdirectories containing components and sidecars. |
 | `http_timeout_secs` | `30` | Timeout of the **guest outbound reqwest client**, not the Axum request timeout. |
 | `max_sockets` | `256` | Global live TCP-handle cap; must be nonzero for normal startup. |
@@ -173,7 +173,7 @@ The PHC strings above are placeholders and will not validate. Generate a real ha
 - A tenant with neither token is open at its handler-level verification.
 - With `require_auth=true`, a caller must first satisfy the default tenant middleware; a distinct tenant token is then checked again by the tenant route.
 - Tenant caps are optional. `max_concurrent_wasm=0` is treated as no extra semaphore, unlike the nonzero global field.
-- Tenant names come from trusted config. Use simple path-safe identifiers; the code does not provide a general tenant-name validator.
+- Tenant names come from trusted config. `validate_tenant` rejects path components (`.`, `..`, `/`), requires `[a-zA-Z0-9_-]{1,64}`, and runs on every tenant-scoped route. Config-supplied tenant names are not re-validated at startup — the token_hash is, the name is not.
 
 This is namespace/resource management, not process isolation or a complete customer authorization model.
 
