@@ -57,7 +57,7 @@ Run the host binary:
 
     git clone https://github.com/kurohigee07/WraithOS
     cd WraithOS
-    cargo run --release
+    cargo run --release -p orchestrator
 
 Then in another shell:
 

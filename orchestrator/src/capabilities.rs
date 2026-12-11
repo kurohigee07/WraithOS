@@ -175,6 +175,17 @@ impl CapabilitySet {
                 ));
             }
         }
+        for req in &self.http_post_hosts {
+            if !ceiling
+                .http_post_hosts
+                .iter()
+                .any(|c| host_subsumes(c, req))
+            {
+                return Err(format!(
+                    "http-post host matcher {req:?} not permitted by ceiling"
+                ));
+            }
+        }
         for port in &self.tcp_ports {
             if !ceiling.tcp_ports.contains(port) {
                 return Err(format!("tcp port {port} not permitted by ceiling"));
@@ -273,5 +284,38 @@ mod tests {
             allowed_hosts: vec!["over.example.com".into()],
         }]);
         assert!(over_port.is_subset_of(&ceiling).is_err());
+    }
+
+    #[test]
+    fn subset_of_enforces_http_post_ceiling() {
+        let ceiling = CapabilitySet::from_capabilities(&[Capability::HttpPost {
+            allowed_hosts: vec!["api.example.com".into()],
+        }]);
+
+        let subset = CapabilitySet::from_capabilities(&[Capability::HttpPost {
+            allowed_hosts: vec!["api.example.com".into()],
+        }]);
+        assert!(subset.is_subset_of(&ceiling).is_ok());
+
+        let over_wildcard = CapabilitySet::from_capabilities(&[Capability::HttpPost {
+            allowed_hosts: vec!["*".into()],
+        }]);
+        assert!(over_wildcard.is_subset_of(&ceiling).is_err());
+
+        let over_host = CapabilitySet::from_capabilities(&[Capability::HttpPost {
+            allowed_hosts: vec!["evil.example.com".into()],
+        }]);
+        assert!(over_host.is_subset_of(&ceiling).is_err());
+
+        let get_ceiling = CapabilitySet::from_capabilities(&[Capability::HttpGet {
+            allowed_hosts: vec!["api.example.com".into()],
+        }]);
+        let post_req = CapabilitySet::from_capabilities(&[Capability::HttpPost {
+            allowed_hosts: vec!["api.example.com".into()],
+        }]);
+        assert!(
+            post_req.is_subset_of(&get_ceiling).is_err(),
+            "http-get ceiling must not authorize http-post"
+        );
     }
 }
