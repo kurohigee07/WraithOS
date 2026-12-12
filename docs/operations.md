@@ -45,8 +45,8 @@ For the root development config:
 ./modules/<tenant>/<id>.wasm
 ./modules/<tenant>/<id>.wasm.quota.json
 ./modules/<tenant>/<id>.wasm.capabilities.json
-./data/wizard.complete
-./data/wraith/...               # wizard output
+/var/lib/orchestrator/wizard.complete
+/var/lib/orchestrator/wraith/...   # wizard output (default data_dir)
 ```
 
 Create parent directories for nondefault DB paths before startup. The module writer creates tenant directories as needed. Protect configuration and data directories because they can contain tokens, modules, and guest error details.
