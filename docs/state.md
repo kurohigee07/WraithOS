@@ -17,7 +17,7 @@
   with a target no manifest would grant; ships with `capabilities.json == []`
   (deny all). See `docs/plugins.md` → "Adversarial demo".
 
-### x86_64 (BIOS, v0.53.1 + post-tag)
+### x86_64 (BIOS, v0.53.6)
 - Image builds, boots, dm-verity OK.
 - Orchestrator starts cleanly (`/etc/wraith.default/orchestrator.toml` uses
   absolute paths: `/var/lib/orchestrator/orchestrator.db`, `/modules`,
@@ -35,7 +35,7 @@
   bootenv commit (`slot=B good=1 lkg=B ORDER=B A`). Hash A != B.
   See `docs/testing.md` E2E-3.
 
-### ARM aarch64 (QEMU TCG, v0.53.1 + post-tag)
+### ARM aarch64 (QEMU TCG, v0.53.6)
 - Fresh boot: dm-verity chain OK, root squashfs mounted read-only.
 - Wizard: complete via `/wizard/*`, LUKS format, `/data` bind-mounted,
   dropbear active, `/etc/shadow` updated (hash-level verified; cold-reboot

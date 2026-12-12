@@ -716,7 +716,7 @@ ARM inittab/fstab add `nosuid,nodev,noexec` to several writable tmpfs mounts. Th
 - [ ] LUKS unlock/reboot tested only on disposable, correctly partitioned storage.
 - [ ] Console access and credential material reviewed before distribution.
 
-## Update flow (v0.53.1+)
+## Update flow (v0.53.6)
 
 Two paths, both work on dm-verity images:
 

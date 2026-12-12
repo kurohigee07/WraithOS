@@ -52,6 +52,8 @@ Open `orchestrator.toml`. The important development values are:
 
 ```toml
 metrics_bind = "127.0.0.1:9090"
+# Dev-only: relative paths resolve against the shell CWD.
+# The appliance image uses /var/lib/orchestrator/... and /modules instead.
 db_path = "orchestrator.db"
 modules_dir = "./modules"
 max_concurrent_wasm = 2

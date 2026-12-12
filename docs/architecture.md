@@ -165,7 +165,7 @@ The matcher checks the hostname, **not the scheme, port, resolved IP, or respons
 
 The current owner string is the module ID, not `(tenant, module ID)`. Socket handles are not automatically removed when a Store is dropped. Guests should close their handles; the implementation needs stronger execution/tenant scoping for untrusted multi-tenant use.
 
-`CapabilitySet` contains a TCP-host matcher field, but the shared `TcpConnect` type and config expose only ports, so that field is not populated through the current public configuration path.
+`CapabilitySet` contains a TCP-host matcher field. Since v0.53.6, `TcpConnect` exposes both `allowed_ports` and `allowed_hosts`, and `check_tcp` is default-deny on empty `allowed_hosts` (a module with only ports set rejects every connection). This closes the previous gap where TCP egress was port-gated but host-agnostic.
 
 ### Events
 

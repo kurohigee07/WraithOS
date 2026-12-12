@@ -14,9 +14,9 @@ Do not infer the appliance's effective config from the root file. Mounts and wor
 
 | Field | Rust default | Meaning / important behavior |
 |---|---|---|
-| `db_path` | `orchestrator.db` | SQLite file; created if missing; WAL enabled; parent directory must exist. |
+| `db_path` | `orchestrator.db` (Rust default) / `/var/lib/orchestrator/orchestrator.db` (image) | SQLite file; created if missing; WAL enabled; parent directory must exist. The Rust default is a dev fallback — a relative path resolves against CWD, which is `/` for init-spawned processes. The image ships the absolute path in `etc/wraith.default/orchestrator.toml`; do not use a relative path in the appliance. |
 | `data_dir` | `/var/lib/orchestrator` | Wizard marker/config storage. Absolute path — a relative default would resolve against CWD (`/` for init-spawned processes) on the read-only squashfs root. S30data bind-replaces `/var/lib/orchestrator` from `/data/orchestrator` once LUKS is up. Does not automatically relocate the DB or modules. |
-| `modules_dir` | `./modules` | Tenant subdirectories containing components and sidecars. |
+| `modules_dir` | `./modules` (Rust default) / `/modules` (image) | Tenant subdirectories containing components and sidecars. Same CWD caveat as `db_path`: the image uses the absolute `/modules`, bound to `/data/modules` by `S30data`. |
 | `http_timeout_secs` | `30` | Timeout of the **guest outbound reqwest client**, not the Axum request timeout. |
 | `max_sockets` | `256` | Global live TCP-handle cap; must be nonzero for normal startup. |
 | `max_concurrent_wasm` | `2` | Global execution permit count; must be nonzero. Not an instance cache. |
