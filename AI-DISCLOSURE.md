@@ -22,34 +22,18 @@ Maintainer responsibilities:
 
 ## Milestone work (NLnet OIS grant, M1–M3)
 
-AI will be used as a code drafting tool, not as an author. Workflow:
+For the milestone work (M1–M3), the code will be **authored directly by the maintainer**. AI will be strictly restricted to a **read-only reviewer** role, in compliance with the NLnet GenAI Policy 2.0.
 
-1. **Specification.** Maintainer writes the spec for each module:
-   inputs, outputs, invariants, failure modes, what it must not do.
-2. **Draft.** AI drafts the implementation against that spec.
-3. **Review.** Maintainer reads every line, asks "why this pattern,
-   not X", and modifies where the draft diverges from the spec.
-4. **Reference.** Maintainer writes a personal reference for each
-   module — what it does, why each non-obvious decision was made,
-   what breaks if each parameter changes. This reference is what the
-   maintainer uses to answer reviewer questions.
-5. **Verification.** Module is tested end-to-end before commit. Code
-   the maintainer cannot defend is not committed.
+The workflow per module:
 
-AI is **not** used to author:
-- Architecture decisions.
-- Threat model and security rationale.
-- Milestone scope or budget.
+1. **Reference.** The maintainer studies official upstream documentation (e.g., the `aya-rs` Book for eBPF, OVMF README for Secure Boot) and open-source examples. AI is not used to generate or summarize these references — the maintainer reads the source directly.
+2. **Implementation.** The maintainer writes the code, adapting standard patterns from the official docs into the WraithOS codebase.
+3. **Review.** The maintainer submits the written code to AI for a read-only review — checking for logic errors, memory safety, or edge cases. The AI does not produce replacement code; it points out issues, and the maintainer fixes them.
+4. **Verification.** The maintainer tests the module end-to-end. Code that cannot be defended or verified is not committed.
 
-AI is used as a reviewer of the maintainer's own code (points out
-issues; maintainer fixes).
+AI is **not** used to author new code, architecture, threat model, or security rationale for the milestone deliverables.
 
-## Progressive reduction
-
-The maintainer's goal across the 9-month grant is to reduce AI
-reliance as domain familiarity grows. By the end of M3, the
-maintainer expects to be writing the majority of new code directly,
-with AI limited to review and unfamiliar-API scaffolding.
+This is a deliberate change from how the existing codebase (through v0.53.6) was developed, where AI was used as a code drafting tool. For M1–M3, that drafting role is removed.
 
 ## Policy reference
 
