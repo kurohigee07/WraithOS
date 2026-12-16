@@ -25,7 +25,7 @@
 
 A host binary that runs sandboxed WebAssembly plugins, packaged as a
 Buildroot appliance image that boots in under 2 seconds. Two arches,
-x86_64 (BIOS + UEFI Secure Boot) and aarch64 (UEFI). A/B rootfs slots
+x86_64 (BIOS; Secure Boot optional at build time) and aarch64 (UEFI). A/B rootfs slots
 via RAUC, encrypted `/data`, TPM-sealed keys, wizard-driven provisioning.
 
 The runtime alone is a single ~26 MB static-musl binary. It runs the
@@ -39,14 +39,17 @@ same on a laptop and on the appliance.
 - **Boot chain is verified.** On x86 with Secure Boot enrolled, the
   firmware verifies GRUB, GRUB loads a signed kernel via the EFI stub,
   the kernel boots. Full chain, no Microsoft shim, two small local GRUB
-  patches. The threat model and gaps (rootfs tamper at runtime is *not*
-  detected; dm-verity on the slot is deferred) are in
+  patches. Runtime rootfs integrity is covered by dm-verity (root hash
+  in `grub.cfg` on the ESP, `dm-mod.create` cmdline); tamper of a
+  rootfs block triggers `panic_on_corruption`. What is *not* covered —
+  ESP tamper on BIOS-only images, `/data` integrity — is in
   [`docs/security.md`](docs/security.md).
 - **TPM sealing is real.** The LUKS keyfile is sealed to PCRs 0-7 under
   a policy that includes the GRUB binary, `grub.cfg`, and Secure Boot
-  state. Change any of those, the blob no longer unseals. Plaintext
-  keyfile stays as documented recovery path until the operator runs an
-  explicit `wraith-tpm-finalize`.
+  state. Change any of those, the blob no longer unseals. The wizard
+  auto-finalizes the plaintext keyfile when the TPM seal succeeded and
+  `S30data` unlocked `/data` from the blob; manual `wraith-tpm-finalize`
+  remains as the recovery path for TPM-absent deployments.
 - **Runs the same code you test on your laptop.** `cargo run` in the
   repo gives you the same Axum + Wasmtime host that runs in the
   appliance, without Buildroot or QEMU.
@@ -179,7 +182,7 @@ Longer writeup, boot contract details, and A/B rollback semantics in
 |---|---|
 | **Runtime** | Axum + Wasmtime 48, component model, async host functions, WASI Preview 2 |
 | **Sandbox** | Per-module memory limits, per-execution fuel budget, capability-gated HTTP / TCP / DB / log / event |
-| **Host** | x86_64 (BIOS / UEFI Secure Boot), aarch64 (UEFI) |
+| **Host** | x86_64 (BIOS; Secure Boot opt-in via `WRAITH_SB_KEYS`), aarch64 (UEFI) |
 | **Storage** | A/B rootfs via RAUC (health-gated rollback), LUKS2 `/data`, TPM 2.0 seal (PCR 0-7) |
 | **Boot** | GRUB, EFI stub, signed kernel on x86 with Secure Boot, no Microsoft shim required |
 | **Update** | Signed RAUC bundles, dm-verity transport, trial boot + `/readyz` health gate |

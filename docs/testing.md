@@ -2,11 +2,11 @@
 
 ## What the Rust suite contains
 
-At the documented baseline there are **23 unit tests** in the orchestrator and **10 HTTP integration tests**:
+At the current baseline (`v0.53.6`) there are **48 unit tests** in the orchestrator (`cargo test -p orchestrator --lib`) and **15 HTTP integration tests** (1 ignored). Total: **63 tests**, 1 ignored. Earlier revisions of this table listed 23 + 10; the count has grown with the H2/H3 and capability fixes.
 
-| Area | Count | Coverage shape |
-|---|---:|---|
-| Capability matching | 2 | Wildcard and exact HTTP host matching |
+| Area | Coverage shape |
+|---|---|
+| Capability matching | Wildcard and exact HTTP host matching, including `is_subset_of` for GET, POST, TCP host+port |
 | Context/resource registries | 3 | Socket cap, owner checking, global pool timeout/release |
 | Module signatures | 4 | Valid, tampered, wrong key, bad signature length |
 | Module quota | 3 | Token refill, concurrency, zero/default quota |
